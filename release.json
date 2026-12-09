@@ -1,0 +1,45 @@
+{
+  "release": "star3d-v1",
+  "github_url": "",
+  "zenodo_url": "https://zenodo.org/records/24978724?preview=1&token=eyJhbGciOiJIUzUxMiJ9.eyJpZCI6ImU1MTUyY2MzLTllMjAtNDI3ZS1hODBkLTU1N2RlYjg1ZjZkMiIsImRhdGEiOnt9LCJyYW5kb20iOiJmZGNlOGFlYTdiZTE0YWY5ODUyNmZkYzhiOTY0NmU4NCJ9.pSUbBaveXfupDpLE5OO4U4njVv9iflCIiA1EmZwzBeF5X4kT5_mCmudvbzvkeJuNSfUVYqzUfoVZ5oDGfflAaQ",
+  "archives": [
+    {
+      "flow": "open3dbench",
+      "kind": "inputs",
+      "filename": "star3d-open3dbench-inputs-v1.tar.zst",
+      "uncompressed_bytes": 1691288215,
+      "bytes": 217476875,
+      "sha256": "a0a72215f96cf49f2b70739adb84d090cc40f8768fe94908d0a940ccfda850d0",
+      "file_count": 320
+    },
+    {
+      "flow": "open3dbench",
+      "kind": "results",
+      "filename": "star3d-open3dbench-results-v1.tar.zst",
+      "uncompressed_bytes": 10420241971,
+      "bytes": 1936886304,
+      "sha256": "694de8db642545e8f312002e23b5d99a2a077e767544e3aa6fce383e51b4cf18",
+      "file_count": 495
+    },
+    {
+      "flow": "taiwei",
+      "kind": "inputs",
+      "filename": "star3d-taiwei-inputs-v1.tar.zst",
+      "uncompressed_bytes": 7947505307,
+      "bytes": 1152977956,
+      "sha256": "e3c62075ddb4af4c719376f0ad170cfd0662f3700a60d722173ca95f031f5527",
+      "file_count": 1995
+    },
+    {
+      "flow": "taiwei",
+      "kind": "results",
+      "filename": "star3d-taiwei-results-v1.tar.zst",
+      "uncompressed_bytes": 21556034283,
+      "bytes": 4128048974,
+      "sha256": "df64c9f0bf1bafa5aaa9d32d473e4287dee3719a12af7e112cfc323f3a130ddd",
+      "file_count": 1293
+    }
+  ],
+  "language": "English",
+  "code_content_sha256": "b4b87bab7e08456a99dc1a429094199337fe5257aeff5bc3cf8129330c5428a7"
+}

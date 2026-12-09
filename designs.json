@@ -1,0 +1,437 @@
+{
+  "release": "star3d-v1",
+  "designs": [
+    {
+      "flow": "open3dbench",
+      "design": "aes",
+      "internal_design": "aes",
+      "top": "aes_cipher_top",
+      "early_slots_per_policy": 8,
+      "algorithm": "V180"
+    },
+    {
+      "flow": "open3dbench",
+      "design": "dynamic_node",
+      "internal_design": "dynamic_node",
+      "top": "dynamic_node_top_wrap",
+      "early_slots_per_policy": 8,
+      "algorithm": "V180"
+    },
+    {
+      "flow": "open3dbench",
+      "design": "ibex",
+      "internal_design": "ibex",
+      "top": "ibex_core",
+      "early_slots_per_policy": 8,
+      "algorithm": "V180"
+    },
+    {
+      "flow": "open3dbench",
+      "design": "jpeg",
+      "internal_design": "jpeg",
+      "top": "jpeg_encoder",
+      "early_slots_per_policy": 8,
+      "algorithm": "V180"
+    },
+    {
+      "flow": "open3dbench",
+      "design": "bp_fe",
+      "internal_design": "bp_fe",
+      "top": "bp_fe_top",
+      "early_slots_per_policy": 8,
+      "algorithm": "V180"
+    },
+    {
+      "flow": "open3dbench",
+      "design": "bp_multi",
+      "internal_design": "bp_multi",
+      "top": "bp_multi_top",
+      "early_slots_per_policy": 8,
+      "algorithm": "V180"
+    },
+    {
+      "flow": "open3dbench",
+      "design": "swerv",
+      "internal_design": "swerv",
+      "top": "swerv",
+      "early_slots_per_policy": 8,
+      "algorithm": "V180"
+    },
+    {
+      "flow": "open3dbench",
+      "design": "swerv_wrapper",
+      "internal_design": "swerv_wrapper",
+      "top": "swerv_wrapper",
+      "early_slots_per_policy": 8,
+      "algorithm": "V180"
+    },
+    {
+      "flow": "open3dbench",
+      "design": "ariane133",
+      "internal_design": "ariane133",
+      "top": "ariane133",
+      "early_slots_per_policy": 8,
+      "algorithm": "V180"
+    },
+    {
+      "flow": "open3dbench",
+      "design": "ariane136",
+      "internal_design": "ariane136",
+      "top": "ariane136",
+      "early_slots_per_policy": 8,
+      "algorithm": "V180"
+    },
+    {
+      "flow": "open3dbench",
+      "design": "bp",
+      "internal_design": "bp",
+      "top": "black_parrot",
+      "early_slots_per_policy": 8,
+      "algorithm": "V180"
+    },
+    {
+      "flow": "open3dbench",
+      "design": "bp_be",
+      "internal_design": "bp_be",
+      "top": "bp_be_top",
+      "early_slots_per_policy": 8,
+      "algorithm": "V180"
+    },
+    {
+      "flow": "taiwei",
+      "design": "aes",
+      "internal_design": "aes",
+      "top": "aes_cipher_top",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "dynamic_node",
+      "internal_design": "dynamic_node",
+      "top": "dynamic_node_top_wrap",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "ibex",
+      "internal_design": "ibex",
+      "top": "ibex_core",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "jpeg",
+      "internal_design": "jpeg",
+      "top": "jpeg_encoder",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "bp_fe",
+      "internal_design": "bp_fe",
+      "top": "bp_fe_top",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "bp_multi",
+      "internal_design": "bp_multi",
+      "top": "bp_multi_top",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "swerv",
+      "internal_design": "swerv",
+      "top": "swerv",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "swerv_wrapper",
+      "internal_design": "swerv_wrapper",
+      "top": "swerv_wrapper",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "ariane133",
+      "internal_design": "ariane133",
+      "top": "ariane",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "ariane136",
+      "internal_design": "ariane136",
+      "top": "ariane",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "bp",
+      "internal_design": "bp",
+      "top": "black_parrot",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "bp_be",
+      "internal_design": "bp_be",
+      "top": "bp_be_top",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "mediumboom",
+      "internal_design": "ls_chipyard_bit_mediumboom_rtlil",
+      "top": "BoomCore",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "fpu",
+      "internal_design": "ls_chipyard_fpu",
+      "top": "FPU",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "sha3rocket",
+      "internal_design": "ls_chipyard_sha3rocket",
+      "top": "Sha3Accel",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "smallboom",
+      "internal_design": "ls_chipyard_smallboom",
+      "top": "BoomCore",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "gran_10",
+      "internal_design": "ls_grtl5_gran_10",
+      "top": "Graph2Fir",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "gran_16",
+      "internal_design": "ls_grtl5_gran_16",
+      "top": "Graph2Fir",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "gran_17",
+      "internal_design": "ls_grtl5_gran_17",
+      "top": "Graph2Fir",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "gran_19",
+      "internal_design": "ls_grtl5_gran_19",
+      "top": "Graph2Fir",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "gran_21",
+      "internal_design": "ls_grtl5_gran_21",
+      "top": "Graph2Fir",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "gran_8",
+      "internal_design": "ls_grtl5_gran_8",
+      "top": "Graph2Fir",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "nvdla_cacc",
+      "internal_design": "ls_nvdla_cacc",
+      "top": "NV_NVDLA_cacc",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "des_perf_opt",
+      "internal_design": "ls_opencores_des_perf_opt",
+      "top": "des3",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "ethernet",
+      "internal_design": "ls_opencores_ethernet",
+      "top": "eth_top",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "wb_conmax",
+      "internal_design": "ls_opencores_wb_conmax",
+      "top": "wb_conmax_top",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "loopbackniclargeboom",
+      "internal_design": "ls_chipyard_bit_loopbackniclargeboom_rtlil",
+      "top": "LoopBranchPredictorBank",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "vga_lcd",
+      "internal_design": "ls_opencores_vga_lcd",
+      "top": "vga_enh_top",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "pci",
+      "internal_design": "ls_opencores_pci",
+      "top": "pci_bridge32",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "mem_ctrl",
+      "internal_design": "ls_opencores_mem_ctrl",
+      "top": "mc_top",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "sodor5stage",
+      "internal_design": "ls_chipyard_bit_sodor5stage_rtlil",
+      "top": "Core",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "vexriscvfullnommunocache",
+      "internal_design": "ls_vexriscv_vexriscvfullnommunocache",
+      "top": "VexRiscvFullNoMmuNoCache",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "nvdla_rubik",
+      "internal_design": "ls_nvdla_rubik",
+      "top": "NV_NVDLA_rubik",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "systemcaes",
+      "internal_design": "ls_opencores_systemcaes",
+      "top": "aes",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "usb_funct",
+      "internal_design": "ls_opencores_usb_funct",
+      "top": "usbf_top",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "rocket",
+      "internal_design": "ls_chipyard_bit_rocket_rtlil",
+      "top": "Rocket",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "nvdla_bdma",
+      "internal_design": "ls_nvdla_bdma",
+      "top": "NV_NVDLA_bdma",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "rv32rocket",
+      "internal_design": "ls_chipyard_bit_rv32rocket_rtlil",
+      "top": "Rocket",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "des_area_opt",
+      "internal_design": "ls_opencores_des_area_opt",
+      "top": "des3",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "tv80",
+      "internal_design": "ls_opencores_tv80",
+      "top": "tv80s",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "sodorucode",
+      "internal_design": "ls_chipyard_bit_sodorucode_rtlil",
+      "top": "Core",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    },
+    {
+      "flow": "taiwei",
+      "design": "spi",
+      "internal_design": "ls_opencores_spi",
+      "top": "spi_top",
+      "early_slots_per_policy": 4,
+      "algorithm": "V003_fast_v5_budget4_v1"
+    }
+  ]
+}

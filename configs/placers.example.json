@@ -1,0 +1,9 @@
+{
+  "instructions": "Set each executable and argv to match your installed upstream distribution. The shown templates use INPUT OUTPUT positional arguments; retain any flags required by that distribution.",
+  "methods": {
+    "cadb1051": {"argv": ["/absolute/path/to/Place-LoL/binaries/iccad2022/cadb1051/PLACER", "{input}", "{output}"]},
+    "cadb1021": {"argv": ["/absolute/path/to/Place-LoL/binaries/iccad2022/cadb1021/PLACER", "{input}", "{output}"]},
+    "cadb0013": {"argv": ["/absolute/path/to/Place-LoL/binaries/iccad2023/cadb0013/PLACER", "{input}", "{output}"]},
+    "cadb1049": {"argv": ["/absolute/path/to/Place-LoL/binaries/iccad2023/cadb1049/PLACER", "{input}", "{output}"]}
+  }
+}

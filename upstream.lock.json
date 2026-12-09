@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "repositories": {
+    "open3dbench": {
+      "url": "https://github.com/lamda-bbo/Open3DBench.git",
+      "commit": "e6d23148beed101b7741960f8aa967544259b0df",
+      "path": "Open3DBench"
+    },
+    "open3dbench_openroad": {
+      "url": "https://github.com/The-OpenROAD-Project/OpenROAD.git",
+      "commit": "8396d08669f418279c89b5bbd4d7e3f5204d3288",
+      "path": "Open3DBench/OpenROAD-3D-test/openroad-src"
+    },
+    "taiwei": {
+      "url": "https://github.com/CODA-Team/TaiWei-Pin-3D.git",
+      "commit": "c85b79352eefc31a588da3ef873e4fd68a3df3f2",
+      "path": "TaiWei/TaiWei-pin-3d"
+    },
+    "orfs": {
+      "url": "https://github.com/ieee-ceda-datc/ORFS-Research.git",
+      "commit": "568eb04da9173695d6bfc1b10ba868e0b6b8a9fa",
+      "path": "TaiWei/ORFS-Research"
+    },
+    "ls_benchmark": {
+      "url": "https://github.com/fangwenji/LS-benchmark.git",
+      "commit": "97be18a659af77880b91b8b66fb5bbd1d485f55d",
+      "path": "LS-benchmark"
+    },
+    "taiwei_openroad": {
+      "url": "https://github.com/ieee-ceda-datc/OpenROAD-Research.git",
+      "commit": "305d3ba2ddfd00591924cc586ad408179f566afe",
+      "path": "TaiWei/ORFS-Research/tools/OpenROAD",
+      "provided_by": "orfs submodule"
+    }
+  },
+  "environment": {
+    "python": "CPython 3.9",
+    "cxx_standard": "C++17",
+    "taiwei_compiler": "GCC 12",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "open3dbench_base_image": "shiyunqi/open3dbench@sha256:32ab6667ca2a0708a6462b44a07cf6092828c3263f8a606c0184f31490e02235",
+    "open3dbench_synthesis_yosys": {
+      "url": "https://github.com/The-OpenROAD-Project/yosys.git",
+      "commit": "77005b69a2f693425294dab62c49164edb15bf10",
+      "purpose": "rtl_synthesis"
+    },
+    "open3dbench_converter_torch": "2.2.1",
+    "open3dbench_converter_recorded_cxx11_abi": false
+  }
+}

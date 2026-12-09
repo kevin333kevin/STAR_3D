@@ -1,0 +1,41 @@
+VERSION 5.8 ;
+DIVIDERCHAR "/" ;
+BUSBITCHARS "[]" ;
+DESIGN tier_safe_repair ;
+UNITS DISTANCE MICRONS 2000 ;
+DIEAREA ( 0 0 ) ( 200000 200000 ) ;
+ROW ROW_0 FreePDK45_38x28_10R_NP_162NW_34O 20000 20000 N DO 400 BY 1 STEP 380 0 ;
+ROW ROW_1 FreePDK45_38x28_10R_NP_162NW_34O 20000 22800 FS DO 400 BY 1 STEP 380 0 ;
+COMPONENTS 6 ;
+  - resize_b BUF_X1_bottom + PLACED ( 20000 20000 ) N ;
+  - resize_u BUF_X1_upper + PLACED ( 20000 22800 ) FS ;
+  - sink_b INV_X1_bottom + PLACED ( 60000 20000 ) N ;
+  - sink_u INV_X1_upper + PLACED ( 60000 22800 ) FS ;
+  - hbt_bi HBT_BOTIN + PLACED ( 40000 30000 ) N ;
+  - hbt_ti HBT_TOPIN + PLACED ( 44000 30000 ) N ;
+END COMPONENTS
+PINS 6 ;
+  - in_b + NET in_b + DIRECTION INPUT + USE SIGNAL
+    + LAYER metal2 ( 0 0 ) ( 100 100 ) + FIXED ( 0 20000 ) N ;
+  - in_u + NET in_u + DIRECTION INPUT + USE SIGNAL
+    + LAYER metal19 ( 0 0 ) ( 100 100 ) + FIXED ( 0 22800 ) N ;
+  - out_b + NET b_side + DIRECTION OUTPUT + USE SIGNAL
+    + LAYER metal2 ( 0 0 ) ( 100 100 ) + FIXED ( 180000 20000 ) N ;
+  - out_u + NET u_side + DIRECTION OUTPUT + USE SIGNAL
+    + LAYER metal19 ( 0 0 ) ( 100 100 ) + FIXED ( 180000 22800 ) N ;
+  - out_cross_b + NET cross_b_out + DIRECTION OUTPUT + USE SIGNAL
+    + LAYER metal19 ( 0 0 ) ( 100 100 ) + FIXED ( 180000 25600 ) N ;
+  - out_cross_u + NET cross_u_out + DIRECTION OUTPUT + USE SIGNAL
+    + LAYER metal2 ( 0 0 ) ( 100 100 ) + FIXED ( 180000 28400 ) N ;
+END PINS
+NETS 8 ;
+  - in_b ( PIN in_b ) ( resize_b A ) + USE SIGNAL ;
+  - in_u ( PIN in_u ) ( resize_u A ) + USE SIGNAL ;
+  - b_side ( resize_b Z ) ( hbt_bi BOT ) ( PIN out_b ) + USE SIGNAL ;
+  - u_side ( resize_u Z ) ( hbt_ti TOP ) ( PIN out_u ) + USE SIGNAL ;
+  - cross_b ( hbt_bi TOP ) ( sink_u A ) + USE SIGNAL ;
+  - cross_u ( hbt_ti BOT ) ( sink_b A ) + USE SIGNAL ;
+  - cross_b_out ( sink_u ZN ) ( PIN out_cross_b ) + USE SIGNAL ;
+  - cross_u_out ( sink_b ZN ) ( PIN out_cross_u ) + USE SIGNAL ;
+END NETS
+END DESIGN

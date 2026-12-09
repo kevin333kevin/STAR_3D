@@ -1,0 +1,187 @@
+diff --git a/src/cts/src/HTreeBuilder.cpp b/src/cts/src/HTreeBuilder.cpp
+index cc77b90bf9..85c5179810 100644
+--- a/src/cts/src/HTreeBuilder.cpp
++++ b/src/cts/src/HTreeBuilder.cpp
+@@ -74,6 +74,7 @@ void HTreeBuilder::preSinkClustering(
+   if (sinks.size() <= min_clustering_sinks
+       || !(options_->getSinkClustering())) {
+     topLevelSinksClustered_ = sinks;
++    topLevelSinkInsts_ = sinkInsts;
+     return;
+   }
+ 
+@@ -177,11 +178,13 @@ void HTreeBuilder::preSinkClustering(
+   unsigned clusterCount = 0;
+ 
+   std::vector<std::pair<float, float>> newSinkLocations;
++  std::vector<const ClockInst*> newSinkInsts;
+   for (const std::vector<unsigned>& cluster :
+        matching.sinkClusteringSolution()) {
+     if (cluster.size() == 1) {
+       const std::pair<float, float>& point = points[cluster[0]];
+       newSinkLocations.emplace_back(point);
++      newSinkInsts.emplace_back(sinkInsts.at(cluster[0]));
+     }
+     if (cluster.size() > 1) {
+       std::vector<ClockInst*> clusterClockInsts;  // sink clock insts
+@@ -189,13 +192,12 @@ void HTreeBuilder::preSinkClustering(
+       float ySum = 0;
+       for (auto point_idx : cluster) {
+         const std::pair<double, double>& point = points[point_idx];
+-        const Point<double> mapPoint(point.first, point.second);
+-        if (mapLocationToSink_.find(mapPoint) == mapLocationToSink_.end()) {
+-          logger_->error(CTS, 79, "Sink not found.");
++        if (point_idx >= sinkInsts.size() || sinkInsts[point_idx] == nullptr) {
++          logger_->error(CTS, 79, "Sink identity not found at point index {}.", point_idx);
+         }
+         xSum += point.first;
+         ySum += point.second;
+-        clusterClockInsts.push_back(mapLocationToSink_[mapPoint]);
++        clusterClockInsts.push_back(const_cast<ClockInst*>(sinkInsts[point_idx]));
+         // clock inst needs to be added to the new subnet
+       }
+       const unsigned pointCounter = cluster.size();
+@@ -244,6 +246,7 @@ void HTreeBuilder::preSinkClustering(
+ 
+       const std::pair<float, float> point(rootBufLoc.getX(), rootBufLoc.getY());
+       newSinkLocations.emplace_back(point);
++      newSinkInsts.emplace_back(&rootBuffer);
+ 
+       // Simulate the float conversion to ensure consistent map keys
+       Point<double> mapKey(point.first, point.second);
+@@ -253,6 +256,7 @@ void HTreeBuilder::preSinkClustering(
+     clusterCount++;
+   }
+   topLevelSinksClustered_ = std::move(newSinkLocations);
++  topLevelSinkInsts_ = std::move(newSinkInsts);
+   if (clusterCount) {
+     treeBufLevels_++;
+   }
+@@ -1379,6 +1383,8 @@ std::string HTreeBuilder::plotHTree()
+   }
+ 
+   LevelTopology& leafTopology = topologyForEachLevel_.back();
++  const auto sinkGroups = topLevelSinkGroups();
++  std::map<Point<double>, size_t> usedSinkOccurrences;
+   unsigned numSinks = 0;
+   leafTopology.forEachBranchingPoint(
+       [&](unsigned idx, Point<double> branchPoint) {
+@@ -1389,7 +1395,12 @@ std::string HTreeBuilder::plotHTree()
+             = leafTopology.getBranchSinksLocations(idx);
+ 
+         for (const Point<double>& loc : sinkLocs) {
+-          auto name2 = mapLocationToSink_[loc]->getName();
++          const auto group = sinkGroups.find(loc);
++          const size_t occurrence = usedSinkOccurrences[loc]++;
++          if (group == sinkGroups.end() || occurrence >= group->second.size()) {
++            logger_->error(CTS, 84, "Plot sink identity not found for XY occurrence.");
++          }
++          auto name2 = group->second[occurrence]->getName();
+ 
+           file << numSinks << " " << loc.getX() << " " << loc.getY();
+           file << " " << px << " " << py << " leafbuffer " << name2;
+@@ -1843,11 +1854,27 @@ void HTreeBuilder::initSecondLevelSinks(
+     std::vector<const ClockInst*>& sinkInsts)
+ {
+   sinkLocations.clear();
+-  for (const auto& buf : topLevelSinksClustered_) {
++  if (topLevelSinkInsts_.size() != topLevelSinksClustered_.size()) {
++    logger_->error(CTS, 88, "Sink identity/location count mismatch.");
++  }
++  for (size_t i = 0; i < topLevelSinksClustered_.size(); ++i) {
++    const auto& buf = topLevelSinksClustered_[i];
+     sinkLocations.emplace_back(buf.first, buf.second);
+-    const Point<double> bufPos(buf.first, buf.second);
+-    sinkInsts.emplace_back(mapLocationToSink_[bufPos]);
++    sinkInsts.emplace_back(topLevelSinkInsts_[i]);
++  }
++}
++
++HTreeBuilder::SinkGroups HTreeBuilder::topLevelSinkGroups() const
++{
++  if (topLevelSinkInsts_.size() != topLevelSinksClustered_.size()) {
++    logger_->error(CTS, 86, "Active sink identity/location count mismatch.");
+   }
++  SinkGroups groups;
++  for (size_t i = 0; i < topLevelSinksClustered_.size(); ++i) {
++    const auto& point = topLevelSinksClustered_[i];
++    groups[Point<double>(point.first, point.second)].push_back(topLevelSinkInsts_[i]);
++  }
++  return groups;
+ }
+ 
+ void HTreeBuilder::computeBranchSinks(
+@@ -2082,6 +2109,8 @@ void HTreeBuilder::createClockSubNets()
+   }
+ 
+   LevelTopology& leafTopology = topologyForEachLevel_.back();
++  const auto sinkGroups = topLevelSinkGroups();
++  std::map<Point<double>, size_t> usedSinkOccurrences;
+   unsigned numSinks = 0;
+   leafTopology.forEachBranchingPoint(
+       [&](unsigned idx, Point<double> branchPoint) {
+@@ -2097,15 +2126,21 @@ void HTreeBuilder::createClockSubNets()
+         const std::vector<Point<double>>& sinkLocs
+             = leafTopology.getBranchSinksLocations(idx);
+         for (const Point<double>& loc : sinkLocs) {
+-          if (mapLocationToSink_.find(loc) == mapLocationToSink_.end()) {
+-            logger_->error(CTS, 80, "Sink not found.");
++          const auto group = sinkGroups.find(loc);
++          const size_t occurrence = usedSinkOccurrences[loc]++;
++          if (group == sinkGroups.end() || occurrence >= group->second.size()) {
++            logger_->error(CTS, 80, "Sink identity not found for XY occurrence.");
+           }
+ 
+-          subNet->addInst(*mapLocationToSink_[loc]);
++          subNet->addInst(*const_cast<ClockInst*>(group->second[occurrence]));
+           ++numSinks;
+         }
+       });
+ 
++  if (numSinks != topLevelSinkInsts_.size()) {
++    logger_->error(CTS, 89, "Leaf sink identity coverage mismatch: {} of {}.",
++                   numSinks, topLevelSinkInsts_.size());
++  }
+   logger_->info(CTS, 35, " Number of sinks covered: {}.", numSinks);
+ }
+ 
+diff --git a/src/cts/src/HTreeBuilder.h b/src/cts/src/HTreeBuilder.h
+index e1291190b8..6c999b1e8a 100644
+--- a/src/cts/src/HTreeBuilder.h
++++ b/src/cts/src/HTreeBuilder.h
+@@ -379,6 +379,12 @@ class HTreeBuilder : public TreeBuilder
+   std::vector<LevelTopology> topologyForEachLevel_;
+   std::map<Point<double>, ClockInst*> mapLocationToSink_;
+   std::vector<std::pair<float, float>> topLevelSinksClustered_;
++  // Geometry can coincide across tiers. Keep logical identities parallel to
++  // points instead of recovering a sink identity from an XY-only map.
++  std::vector<const ClockInst*> topLevelSinkInsts_;
++  using SinkGroups
++      = std::map<Point<double>, std::vector<const ClockInst*>>;
++  SinkGroups topLevelSinkGroups() const;
+ 
+   int wireSegmentUnit_ = 0;
+   unsigned minInputCap_ = 0;
+diff --git a/src/drt/src/pa/FlexPA_acc_point.cpp b/src/drt/src/pa/FlexPA_acc_point.cpp
+index d146df97e0..b552a2b393 100644
+--- a/src/drt/src/pa/FlexPA_acc_point.cpp
++++ b/src/drt/src/pa/FlexPA_acc_point.cpp
+@@ -905,8 +905,16 @@ void FlexPA::filterViaAccess(
+     // UP Vias
+     collect_vias(layer_num + 1, max_num_via_trial);
+ 
+-    // DOWN Vias
+-    if (isIOTerm(inst_term)) {
++    // DOWN Vias.  Standard-cell pins on the top database layer can be the
++    // logical bottom of a mirrored routing stack (for example M1_m in a 3D
++    // technology LEF).  They need to access the adjacent lower mirrored
++    // layer through a via, just as ordinary bottom-layer pins access the
++    // layer above them.  Include these standard-cell terminals in the
++    // downward-via access candidates.
++    if (isIOTerm(inst_term)
++        || (inst_term != nullptr
++            && isStdCellTerm(inst_term)
++            && layer_num == getDesign()->getTech()->getTopLayerNum())) {
+       collect_vias(layer_num - 1, max_num_via_trial);
+     }
+   }

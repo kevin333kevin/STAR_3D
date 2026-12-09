@@ -1,0 +1,376 @@
+{
+  "active_designs": [
+    "ls_vexriscv_vexriscvfullnommunocache"
+  ],
+  "algorithm_version": "V180_taiwei_V003",
+  "development": {
+    "independent_research_agents": 1,
+    "new_invocation_starts_from_B": true
+  },
+  "evaluation": {
+    "policy": "same_explicit_limited_missing_allowance_for_B_and_M",
+    "spef_max_missing_loads": 8,
+    "spef_max_partial_nets": 1
+  },
+  "objective": {
+    "baseline": "fixed_post_repair_B",
+    "closed_metric_gain": null,
+    "fallback": "fixed_B_if_no_eligible_positive_setup_improvement",
+    "hold_nonregression": "reported_only",
+    "rank": [
+      "larger_defined_setup_gain_desc",
+      "other_defined_setup_gain_desc",
+      "power_asc",
+      "area_asc",
+      "stable_candidate_id_asc"
+    ],
+    "repeat_sta_tolerance_ns": 1e-06,
+    "setup_nonregression": "both_metrics_exact",
+    "target_comparison": "strictly_greater",
+    "target_percent": 20
+  },
+  "policy_portfolio": {
+    "adaptive_attempts": 4,
+    "allocation": "four slots per policy; complete interaction, two seed/repair trajectories, representative coverage",
+    "common_run_donor_beam_width": 4,
+    "common_run_donor_branch_width": 8,
+    "common_run_max_cells": 96,
+    "common_run_max_donors": 128,
+    "common_run_max_runs": 24,
+    "common_run_max_targets": 160,
+    "common_run_min_cells": 32,
+    "common_run_min_endpoints": 100,
+    "common_run_min_runs": 8,
+    "cross_stage_gain_comparison": false,
+    "endpoint_coloring_attempts": 4,
+    "endpoint_coloring_solver_mode": "feature_common_run_or_extended_prefix_or_prior_prefix_cone",
+    "experiment_variant": "V003_fast_v5_budget4_v1",
+    "extended_prefix_donor_beam_width": 4,
+    "extended_prefix_donor_branch_width": 8,
+    "extended_prefix_max_components": 12,
+    "extended_prefix_max_donors": 128,
+    "extended_prefix_max_group_cells": 16,
+    "extended_prefix_max_intent": 80,
+    "extended_prefix_max_targets": 160,
+    "extended_prefix_min_endpoints": 200,
+    "extended_prefix_near_fraction": 0.5,
+    "final_n": 8,
+    "fixed_fourth": {
+      "critical_cone_donor_beam_width": 4,
+      "critical_cone_donor_branch_width": 8,
+      "critical_cone_max_donors": 48,
+      "critical_cone_max_groups": 8,
+      "critical_cone_max_trunk_cells": 8,
+      "critical_cone_near_fraction": 0.8,
+      "critical_prefix_donor_beam_width": 4,
+      "critical_prefix_donor_branch_width": 8,
+      "critical_prefix_max_components": 8,
+      "critical_prefix_max_donors": 128,
+      "critical_prefix_max_group_cells": 16,
+      "critical_prefix_max_intent": 64,
+      "critical_prefix_max_targets": 160,
+      "native_attempts": 4,
+      "policy": "grt_endpoint_coloring",
+      "reason": "current-B complete path-prefix components when feature and capacity bounds pass; otherwise shared near-critical cone groups; native and final route decide benefit",
+      "response_union_native_attempts": 0,
+      "selection_uses_design_name": false,
+      "selection_uses_routed_metrics": false
+    },
+    "fourth_policy_mode": "fixed_endpoint_coloring",
+    "joint_partition_attempts": 4,
+    "minimum_attempts_per_policy": 4,
+    "minimum_final_rounds_per_policy": 1,
+    "native_attempts_per_design": 16,
+    "native_repair_attempts": 4,
+    "paired_interaction_attempts": 4,
+    "policies": [
+      "grt_joint_partition",
+      "grt_paired_interaction",
+      "grt_native_repair",
+      "grt_endpoint_coloring"
+    ],
+    "precursor_attempts": {
+      "grt_joint_partition": 4,
+      "grt_native_repair": 4,
+      "grt_paired_interaction": 4
+    },
+    "response_diversity": {
+      "beam_width": 128,
+      "critical_endpoint_k": 32,
+      "cross_policy_similarity": "fresh_B_critical_positive_response_jaccard",
+      "enabled": true,
+      "epsilon_ns": 1e-12,
+      "one_initial_opportunity_per_active_policy": true,
+      "remaining_slots": "bounded_portfolio_beam_nondegrading_coverage_similarity_risk_within_policy_added_debt_percentile",
+      "routed_calibration": false,
+      "same_policy_similarity": "fresh_B_rank_weighted_normalized_endpoint_delta_cosine"
+    },
+    "workers": 1
+  },
+  "resources": {
+    "aggregate_memory_limit_bytes": 128000000000,
+    "aggregate_worker_memory_bytes": 103079215104,
+    "controller_memory_limit_bytes": 17179869184,
+    "controller_memory_limit_gib": 16,
+    "design_memory_limit_bytes": 28000000000,
+    "final_threads_per_worker": 8,
+    "final_workers_per_design": 1,
+    "max_parallel_design_workers": 10,
+    "parallel_routing": true,
+    "search_workers_per_design": 1,
+    "shared_atomic_reservations": true,
+    "system_headroom_gib": 32,
+    "worker_memory_gib": 16
+  },
+  "runtime": {
+    "agent_calls": 0,
+    "aggregate_memory_limit_bytes": 280000000000,
+    "max_workers": 10,
+    "n": 8,
+    "parallel_design_workers": 10,
+    "per_candidate_final_attempts": 1,
+    "repeat_router_calls": 0,
+    "routed_feedback_generates_more_candidates": false,
+    "single_frozen_batch": true
+  },
+  "schema": "general_method_research_defaults_v1",
+  "search": {
+    "automatic_work_allocation": true,
+    "capacity_compensation": {
+      "beam_width": 8,
+      "branch_width": 16,
+      "max_donors": 16,
+      "topology_tie_policy": "exact_area_effect_and_pressure_classes_current_full_assignment",
+      "variants_per_seed": 4
+    },
+    "complement_order": {
+      "enabled": true,
+      "max_priority_opportunities": 2,
+      "scope": "existing feedback-union opportunities, same lane, no added candidates"
+    },
+    "complete_endpoint_metrics": true,
+    "control_scope": "liberty_control_pin_backward_fanin_plus_native_clock_nets",
+    "count_baseline_repeat_diagnostic_and_rollback_sta": true,
+    "descriptor_cap": 4096,
+    "direct_launch_exploration": {
+      "enabled": true,
+      "host_memory_gib": 4,
+      "max_feature_maps": 4096,
+      "max_opportunities": 1,
+      "policy": "same mechanism/lane untried seeds; new completed-partition exclusion; signed direct cap decrease, complete map size, original S0 order; no delay or gain prediction",
+      "replaces": "incidence_exploration"
+    },
+    "early_grt": {
+      "args": "-allow_congestion -verbose -congestion_iterations 5",
+      "historical_guides": false,
+      "max_layer": "metal20",
+      "min_layer": "metal2",
+      "seed": 0
+    },
+    "early_rc_stage": "global_route",
+    "effective_beam_width": "max(minimum_beam_width,n)",
+    "electrical_rank": {
+      "enabled": true,
+      "host_memory_gib": 4,
+      "max_model_evaluations": 64,
+      "max_targets": 272,
+      "partial_prefix_enabled": true,
+      "window_seed_counts": "private_current_window_scheduling_counts",
+      "window_size": 4
+    },
+    "endpoint_bulk": {
+      "descriptor_cap": 32,
+      "direct_pin_load": {
+        "capacity_donors": "reorder_full_maps_before_variant_retention_and_recompute_summary",
+        "combined_bulk_descriptor_cap": 64,
+        "component_cache_entries": 2048,
+        "coverage_descriptor_cap_unchanged": 32,
+        "descriptor_cap": 32,
+        "enabled": true,
+        "known_scope": "changed_component_direct_pin_deltas",
+        "native_mechanism": "partition_load_bulk",
+        "policy": "companion_trajectory_positive_then_signed_pin_load",
+        "unchanged_component_deltas_omitted": true,
+        "unknown_group": "preserve_existing_order"
+      },
+      "enabled": true,
+      "feedback_sources": 2,
+      "frontier_policy": "bidirectional_reported",
+      "max_bundle_cells": 32,
+      "max_depth": 12,
+      "max_fm_steps": 64,
+      "max_frontier_cells": 64,
+      "max_pool_cells": 128,
+      "max_visited_nodes": 512,
+      "prefix_sizes": [
+        4,
+        8,
+        16,
+        32
+      ],
+      "representative_budget": 16,
+      "residual_union_max_cells": 64,
+      "seed_width": 2,
+      "wns_fraction": 0.25,
+      "wns_stage_exposure": true
+    },
+    "failed_bundle_reduction": {
+      "enabled": true,
+      "host_placement_attempts_per_root": 8,
+      "max_removed_targets": 8,
+      "max_roots_per_refresh": 4
+    },
+    "grt_B_reference_budget_when_enabled": 1,
+    "grt_candidate_budget_when_enabled": 16,
+    "grt_enabled": true,
+    "hbt_new_anchor": {
+      "geometry_source": "current_preplan_actual_target_master_pin_geometry",
+      "policy": "two_tier_terminal_hpwl_midpoint",
+      "retained_reference": "B_origin",
+      "unknown_fallback": "current_driver_bbox_center"
+    },
+    "hbt_repair": {
+      "critical_axis_budget": 64,
+      "critical_sites": true,
+      "deduplicate_scopes": true,
+      "guided_scopes": true,
+      "manufacturing_grid": "actual_B_technology_pin_edges",
+      "max_blockers": 8,
+      "node_budget": 20000,
+      "per_scope_node_budget": 2048,
+      "point_fallback": {
+        "enabled": true,
+        "max_component_mobile": 64,
+        "max_components": 8,
+        "optional_pool_limit": 32,
+        "point_limit_per_mobile": 128,
+        "solver_seconds_per_component": 20,
+        "solver_seconds_total": 80
+      },
+      "scope_budget": 16,
+      "vacancy_chain": {
+        "aggregate_mandatory_joint_limit": 384,
+        "enabled": true,
+        "limits": {
+          "max_chain_depth": 8,
+          "max_extra_slots": 256,
+          "owner_visits_per_demand": 1024,
+          "total_owner_visits": 16384
+        },
+        "max_extra_slots_cap": 512,
+        "policy": "mandatory_optional_envelope_component_order"
+      }
+    },
+    "historical_M_seeds": false,
+    "incidence_exploration": {
+      "enabled": false,
+      "host_memory_gib": 4,
+      "max_opportunities": 1,
+      "policy": "same mechanism/lane untried seeds; nominal new component debt zero; one explicit exploration hint before electrical window"
+    },
+    "initial_families": [
+      "path_boundary",
+      "electrical_neighborhood",
+      "endpoint_fm",
+      "residual_lns",
+      "paired_closure_exchange"
+    ],
+    "lane_assignment": "measured_worst_vs_broad_endpoint_pressure_with_neighborhood_shapes",
+    "minimum_beam_width": 8,
+    "minimum_native_evaluations": 32,
+    "native_candidate_evaluation_budget": 64,
+    "native_program_mounts": {
+      "evaluation": [
+        "inventory.tcl",
+        "route_global.tcl",
+        "route_detail.tcl",
+        "route_rcx.tcl",
+        "sta_final.tcl"
+      ],
+      "search": [
+        "inventory.tcl",
+        "placement_sta.tcl",
+        "pin_geometry.tcl",
+        "tier_dpl.tcl"
+      ]
+    },
+    "native_sta_call_budget": 192,
+    "ordinary_repair": {
+      "allow_reorientation": true,
+      "max_neighbor_cells": 64,
+      "max_rows": 32,
+      "scope_fallback": {
+        "enabled": true,
+        "steps": [
+          {
+            "max_neighbor_cells": 128,
+            "search_radius_um": 100
+          },
+          {
+            "max_neighbor_cells": 256,
+            "search_radius_um": 200
+          }
+        ]
+      },
+      "search_radius_um": 50
+    },
+    "paired_closure": {
+      "enabled": true,
+      "primary_ranking": "reported_negative_path_incidence_then_graph_pressure"
+    },
+    "paired_interaction": {
+      "capacity_probe_cap": 32,
+      "capacity_probes_per_endpoint": 4,
+      "capacity_variants_per_member": 2,
+      "continuation_pool_cap": 16,
+      "descriptor_cap": 32,
+      "design_wall_seconds": 60,
+      "enabled": false,
+      "exclusive": true,
+      "helper_cpu_seconds": 4,
+      "helper_memory_mib": 256,
+      "helper_wall_seconds": 5,
+      "max_block_cells": 3,
+      "max_blocks": 16,
+      "max_cells": 16,
+      "max_collateral": 4,
+      "max_endpoint_neighborhoods": 8,
+      "max_pairs": 8,
+      "max_rows": 12,
+      "max_slots": 8,
+      "max_targets": 12,
+      "member_wall_seconds": 8,
+      "pair_build_state_cap": 4096,
+      "pair_build_wall_seconds": 15,
+      "row_scan_cap": 128,
+      "scheduled_pair_count": 2,
+      "search_radius_um": 50,
+      "state_cap": 32768,
+      "state_cap_per_seed": 4096
+    },
+    "path_feedback": {
+      "descriptor_cap": 512,
+      "feedback_beam": 8,
+      "feedback_refresh_interval": 4,
+      "max_segment_cells": 4,
+      "max_union_cells": 16,
+      "path_report_debt_coverage": 0.9,
+      "path_report_max_group_count": 1024,
+      "path_report_min_group_count": 64,
+      "pilot_candidate_attempt_budget": 16,
+      "segment_retention": "bounded_reported_endpoint_incidence_pressure"
+    },
+    "per_design_algorithm_overrides": false,
+    "physical_master_coverage": "all_native_db_library_masters_not_only_instantiated",
+    "portfolio_policy": "feature-selected fourth arm followed by fresh critical endpoint response diversity",
+    "predicted_percent_admission_gate": null,
+    "pretrained_routed_calibration_enabled": false,
+    "routed_B_anchoring": false,
+    "seed": 0,
+    "source_tier_coverage": "pressure_first_round_robin_with_family_shapes",
+    "symbolic_whole_model_evaluation_budget": 4096
+  },
+  "taiwei_launch_interval_policy": "native_startpoint_data_interval_v1",
+  "taiwei_primary_input_policy": "fixed_native_source_receivers_v1",
+  "taiwei_split_policy": "physical_connectivity_v1"
+}

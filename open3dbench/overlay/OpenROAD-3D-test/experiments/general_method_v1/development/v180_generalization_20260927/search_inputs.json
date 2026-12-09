@@ -1,0 +1,680 @@
+{
+  "designs": {
+    "aes": {
+      "baseline_odb": {
+        "bytes": 8110522,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/full_repair_20260908/runs/run1/aes/B.odb",
+        "sha256": "6d024e66ed71fdecf5c1727c2019ade45ede91e5d2c3633db6544a97b1f6bd8d"
+      },
+      "constraints": {
+        "capacity_input": {
+          "path": "${WORKSPACE}/Open3DBench/Place-LoL/binaries/converted_input/default/aes.input",
+          "sha256": "a7a9b01171b6a69aa308f49a9b67263fe27a902558ddf519c4b888b4e4d5ad97"
+        },
+        "clock_and_reset_protection": "derive_from_current_SDC_pin_roles_and_pre_route_topology",
+        "hbt": {
+          "boundary_margin_um": 1,
+          "local_repair_budget_um": 10,
+          "masters": [
+            "HBT_BOTIN",
+            "HBT_TOPIN"
+          ],
+          "size_um": [
+            1,
+            1
+          ],
+          "spacing_um": 1
+        },
+        "ordinary_max_displacement_um": 45,
+        "sequential_migration": "disabled",
+        "tier_capacity": {
+          "bottom": 0.8,
+          "upper": 0.8
+        }
+      },
+      "container_image": "sha256:2057c140e168ac90f0d09012c063da380f3521c35174678e965f746d8fa61662",
+      "geometry": {
+        "source": "embedded_in_baseline_odb",
+        "supplemental_lefs": []
+      },
+      "liberty_files": [
+        {
+          "bytes": 6694294,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/aes/B/flow/platforms/nangate45_3D/lib_upper/NangateOpenCellLibrary_typical.upper.lib",
+          "sha256": "119389a4bb47c6f59674178843f40becef4b64722871a51807ccb9e596ffd23a"
+        },
+        {
+          "bytes": 6700181,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/aes/B/flow/platforms/nangate45_3D/lib_bottom/NangateOpenCellLibrary_typical.bottom.lib",
+          "sha256": "ea889d210e7640fab2f1e6031fd10c387e162a6fa1b62ae56415a256b3912099"
+        }
+      ],
+      "sdc": {
+        "bytes": 422,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_0901_20_method_test/inv_library_original_flow_20260907/runs/aes/complete/flow/results/nangate45_3D/aes/lol/4_cts.sdc",
+        "sha256": "427aa51baf91366cc7eaaf231f1a8a2f3bd592047a9098998df33ae89f35e968"
+      },
+      "static_openroad_binary": {
+        "bytes": 87258896,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/full_repair_20260908/bin/openroad-b0b036a87d26068a66beaab597c651d9ddf9e819768950b7ccd03133ea9720a5",
+        "sha256": "b0b036a87d26068a66beaab597c651d9ddf9e819768950b7ccd03133ea9720a5"
+      },
+      "static_platform_sources": [
+        {
+          "bytes": 1766,
+          "key": "setRC.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/aes/B/flow/platforms/nangate45_3D/setRC.tcl",
+          "sha256": "c06d27333688d2df36c2d4e5de95bbac2143250829acad19ab52ee0f1b960e7d"
+        },
+        {
+          "bytes": 1859,
+          "key": "fastroute.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/aes/B/flow/platforms/nangate45_3D/fastroute.tcl",
+          "sha256": "f40cc75d0d568dcfb3c683a32e43a5cf36a0c3a64133b1147bbc33701bb687a0"
+        },
+        {
+          "bytes": 1646,
+          "key": "make_tracks.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/aes/B/flow/platforms/nangate45_3D/make_tracks.tcl",
+          "sha256": "df6e0b77dc09feca7e6a1b310434b45351362324c8de92a428d745c2c2c20f2a"
+        }
+      ],
+      "tier_master_suffixes": {
+        "bottom": "_bottom",
+        "upper": "_upper"
+      }
+    },
+    "bp_fe": {
+      "baseline_odb": {
+        "bytes": 17233026,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_fe/B.odb",
+        "sha256": "14e2c23b507167096a1bc21d2acd84f24c7b4c9e5a38ab4b246905986749d2b6"
+      },
+      "constraints": {
+        "capacity_input": {
+          "path": "${WORKSPACE}/Open3DBench/Place-LoL/binaries/converted_input/default/bp_fe.input",
+          "sha256": "d8201ab5360fee1bf3ba2d0dec2a60c37bb030631c0de19b7620b00e1ee0687a"
+        },
+        "clock_and_reset_protection": "derive_from_current_SDC_pin_roles_and_pre_route_topology",
+        "hbt": {
+          "boundary_margin_um": 1,
+          "local_repair_budget_um": 10,
+          "masters": [
+            "HBT_BOTIN",
+            "HBT_TOPIN"
+          ],
+          "size_um": [
+            1,
+            1
+          ],
+          "spacing_um": 1
+        },
+        "ordinary_max_displacement_um": null,
+        "sequential_migration": "disabled",
+        "tier_capacity": {
+          "bottom": 0.8,
+          "upper": 0.8
+        }
+      },
+      "container_image": "sha256:2057c140e168ac90f0d09012c063da380f3521c35174678e965f746d8fa61662",
+      "geometry": {
+        "source": "embedded_in_baseline_odb",
+        "supplemental_lefs": []
+      },
+      "liberty_files": [
+        {
+          "bytes": 8386,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_fe/B/flow/platforms/nangate45_3D/lib_upper/fakeram45_512x64.upper.lib",
+          "sha256": "9545217f1e053bb7b94b107a0cc853b7e91761a202130d4fdd837f7ec1414413"
+        },
+        {
+          "bytes": 8342,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_fe/B/flow/platforms/nangate45_3D/lib_upper/fakeram45_64x7.upper.lib",
+          "sha256": "c1fd3b44d01a6015abf9740fe5d909ef11d6dfcef68088a19e8c3549e740d58b"
+        },
+        {
+          "bytes": 8374,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_fe/B/flow/platforms/nangate45_3D/lib_upper/fakeram45_64x96.upper.lib",
+          "sha256": "c18e8748d1842ebd15f196700eed0a7212e395f03e2d020a4779c1f8de6ad33c"
+        },
+        {
+          "bytes": 6694294,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_fe/B/flow/platforms/nangate45_3D/lib_upper/NangateOpenCellLibrary_typical.upper.lib",
+          "sha256": "119389a4bb47c6f59674178843f40becef4b64722871a51807ccb9e596ffd23a"
+        },
+        {
+          "bytes": 8397,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_fe/B/flow/platforms/nangate45_3D/lib_bottom/fakeram45_512x64.bottom.lib",
+          "sha256": "1a1c2c148cee3af4fcbd9201b97cc7e4382b7f27bb9b33716e889e0e0d8f6ecb"
+        },
+        {
+          "bytes": 8353,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_fe/B/flow/platforms/nangate45_3D/lib_bottom/fakeram45_64x7.bottom.lib",
+          "sha256": "960a51e7d76ea2f3ff3ecdf723eb13203da52e80357d0aa7c2d277dd97aef926"
+        },
+        {
+          "bytes": 8385,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_fe/B/flow/platforms/nangate45_3D/lib_bottom/fakeram45_64x96.bottom.lib",
+          "sha256": "f45f99983066c6284acc5a9aba8e8804be031a082045fd00750fd2f62cf8b883"
+        },
+        {
+          "bytes": 6700181,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_fe/B/flow/platforms/nangate45_3D/lib_bottom/NangateOpenCellLibrary_typical.bottom.lib",
+          "sha256": "ea889d210e7640fab2f1e6031fd10c387e162a6fa1b62ae56415a256b3912099"
+        }
+      ],
+      "sdc": {
+        "bytes": 2320,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/flow/designs/nangate45_3D/bp_fe_top/bp_fe_top_anonymous_fix.sdc",
+        "sha256": "268800ae1ed40976cc59a1ed6db13b1cb87d3973526d186b84c06ab0d70cfa39"
+      },
+      "static_openroad_binary": {
+        "bytes": 87258896,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/full_repair_20260908/bin/openroad-b0b036a87d26068a66beaab597c651d9ddf9e819768950b7ccd03133ea9720a5",
+        "sha256": "b0b036a87d26068a66beaab597c651d9ddf9e819768950b7ccd03133ea9720a5"
+      },
+      "static_platform_sources": [
+        {
+          "bytes": 1766,
+          "key": "setRC.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_fe/B/flow/platforms/nangate45_3D/setRC.tcl",
+          "sha256": "c06d27333688d2df36c2d4e5de95bbac2143250829acad19ab52ee0f1b960e7d"
+        },
+        {
+          "bytes": 1859,
+          "key": "fastroute.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_fe/B/flow/platforms/nangate45_3D/fastroute.tcl",
+          "sha256": "f40cc75d0d568dcfb3c683a32e43a5cf36a0c3a64133b1147bbc33701bb687a0"
+        },
+        {
+          "bytes": 1646,
+          "key": "make_tracks.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_fe/B/flow/platforms/nangate45_3D/make_tracks.tcl",
+          "sha256": "df6e0b77dc09feca7e6a1b310434b45351362324c8de92a428d745c2c2c20f2a"
+        }
+      ],
+      "tier_master_suffixes": {
+        "bottom": "_bottom",
+        "upper": "_upper"
+      }
+    },
+    "bp_multi": {
+      "baseline_odb": {
+        "bytes": 77147738,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B.odb",
+        "sha256": "4929bac6cec91986d6f900b3619b158c5b8c750daeed86526533c056ffce07b1"
+      },
+      "constraints": {
+        "capacity_input": {
+          "path": "${WORKSPACE}/Open3DBench/Place-LoL/binaries/converted_input/default/bp_multi.input",
+          "sha256": "499a4936415e6555f9c107a1902735b98e5c04bb77c20ab4cf3b64f481460775"
+        },
+        "clock_and_reset_protection": "derive_from_current_SDC_pin_roles_and_pre_route_topology",
+        "hbt": {
+          "boundary_margin_um": 1,
+          "local_repair_budget_um": 10,
+          "masters": [
+            "HBT_BOTIN",
+            "HBT_TOPIN"
+          ],
+          "size_um": [
+            1,
+            1
+          ],
+          "spacing_um": 1
+        },
+        "ordinary_max_displacement_um": null,
+        "sequential_migration": "disabled",
+        "tier_capacity": {
+          "bottom": 0.8,
+          "upper": 0.8
+        }
+      },
+      "container_image": "sha256:2057c140e168ac90f0d09012c063da380f3521c35174678e965f746d8fa61662",
+      "geometry": {
+        "source": "embedded_in_baseline_odb",
+        "supplemental_lefs": []
+      },
+      "liberty_files": [
+        {
+          "bytes": 8386,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_upper/fakeram45_512x64.upper.lib",
+          "sha256": "9545217f1e053bb7b94b107a0cc853b7e91761a202130d4fdd837f7ec1414413"
+        },
+        {
+          "bytes": 8386,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_upper/fakeram45_256x96.upper.lib",
+          "sha256": "1268dfecff6c213a3d1bce1af7dd0ced7a95ed4feb31141e0f7a8c343673f8a5"
+        },
+        {
+          "bytes": 8373,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_upper/fakeram45_32x64.upper.lib",
+          "sha256": "0878e25fe7db4fe261d494fc3d3362def76a9816113e9b3dd39987ede29947d8"
+        },
+        {
+          "bytes": 8342,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_upper/fakeram45_64x7.upper.lib",
+          "sha256": "c1fd3b44d01a6015abf9740fe5d909ef11d6dfcef68088a19e8c3549e740d58b"
+        },
+        {
+          "bytes": 8356,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_upper/fakeram45_64x15.upper.lib",
+          "sha256": "d1ccd3b5056273b7b598a74509bd3743b125157866e476074848ae7339e6ab7a"
+        },
+        {
+          "bytes": 8374,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_upper/fakeram45_64x96.upper.lib",
+          "sha256": "c18e8748d1842ebd15f196700eed0a7212e395f03e2d020a4779c1f8de6ad33c"
+        },
+        {
+          "bytes": 6694294,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_upper/NangateOpenCellLibrary_typical.upper.lib",
+          "sha256": "119389a4bb47c6f59674178843f40becef4b64722871a51807ccb9e596ffd23a"
+        },
+        {
+          "bytes": 8397,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_bottom/fakeram45_512x64.bottom.lib",
+          "sha256": "1a1c2c148cee3af4fcbd9201b97cc7e4382b7f27bb9b33716e889e0e0d8f6ecb"
+        },
+        {
+          "bytes": 8397,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_bottom/fakeram45_256x96.bottom.lib",
+          "sha256": "b96ac833b0b39b8c5dc720ba1c45c8d1281bbe69a33a9ac2c4a4f005b23b8a86"
+        },
+        {
+          "bytes": 8384,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_bottom/fakeram45_32x64.bottom.lib",
+          "sha256": "beb1c959f568107b24f0c7a381222d61c9cadf61606293ce4ccaa5ce8e38744a"
+        },
+        {
+          "bytes": 8353,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_bottom/fakeram45_64x7.bottom.lib",
+          "sha256": "960a51e7d76ea2f3ff3ecdf723eb13203da52e80357d0aa7c2d277dd97aef926"
+        },
+        {
+          "bytes": 8367,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_bottom/fakeram45_64x15.bottom.lib",
+          "sha256": "5c3dd6fb54e60be739d379152b1e02af51e079e907cc24548dc10a9dfba39a8c"
+        },
+        {
+          "bytes": 8385,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_bottom/fakeram45_64x96.bottom.lib",
+          "sha256": "f45f99983066c6284acc5a9aba8e8804be031a082045fd00750fd2f62cf8b883"
+        },
+        {
+          "bytes": 6700181,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/lib_bottom/NangateOpenCellLibrary_typical.bottom.lib",
+          "sha256": "ea889d210e7640fab2f1e6031fd10c387e162a6fa1b62ae56415a256b3912099"
+        }
+      ],
+      "sdc": {
+        "bytes": 211355,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/flow/designs/nangate45_3D/bp_multi_top/bp_multi_top_anonymous_fix.sdc",
+        "sha256": "5cedb7b9d3e45b79e655a1b03647343259de82eeee2c50628dd363956034c9e0"
+      },
+      "static_openroad_binary": {
+        "bytes": 87258896,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/full_repair_20260908/bin/openroad-b0b036a87d26068a66beaab597c651d9ddf9e819768950b7ccd03133ea9720a5",
+        "sha256": "b0b036a87d26068a66beaab597c651d9ddf9e819768950b7ccd03133ea9720a5"
+      },
+      "static_platform_sources": [
+        {
+          "bytes": 1766,
+          "key": "setRC.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/setRC.tcl",
+          "sha256": "c06d27333688d2df36c2d4e5de95bbac2143250829acad19ab52ee0f1b960e7d"
+        },
+        {
+          "bytes": 1859,
+          "key": "fastroute.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/fastroute.tcl",
+          "sha256": "f40cc75d0d568dcfb3c683a32e43a5cf36a0c3a64133b1147bbc33701bb687a0"
+        },
+        {
+          "bytes": 1646,
+          "key": "make_tracks.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003/resume_current/bp_multi/B/flow/platforms/nangate45_3D/make_tracks.tcl",
+          "sha256": "df6e0b77dc09feca7e6a1b310434b45351362324c8de92a428d745c2c2c20f2a"
+        }
+      ],
+      "tier_master_suffixes": {
+        "bottom": "_bottom",
+        "upper": "_upper"
+      }
+    },
+    "dynamic_node": {
+      "baseline_odb": {
+        "bytes": 7123110,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/full_repair_20260908/runs/run1/dynamic_node/B.odb",
+        "sha256": "0a5547054a28cc6fac1e951488e94f034dd2f50b6f0e229fb76afbdfe493a195"
+      },
+      "constraints": {
+        "capacity_input": {
+          "path": "${WORKSPACE}/Open3DBench/Place-LoL/binaries/converted_input/default/dynamic_node.input",
+          "sha256": "700f460bbb50311f81161da09c6640d62ff47e49e7ae1f9b9d47d3830c968792"
+        },
+        "clock_and_reset_protection": "derive_from_current_SDC_pin_roles_and_pre_route_topology",
+        "hbt": {
+          "boundary_margin_um": 1,
+          "local_repair_budget_um": 10,
+          "masters": [
+            "HBT_BOTIN",
+            "HBT_TOPIN"
+          ],
+          "size_um": [
+            1,
+            1
+          ],
+          "spacing_um": 1
+        },
+        "ordinary_max_displacement_um": 50,
+        "sequential_migration": "disabled",
+        "tier_capacity": {
+          "bottom": 0.8,
+          "upper": 0.8
+        }
+      },
+      "container_image": "sha256:2057c140e168ac90f0d09012c063da380f3521c35174678e965f746d8fa61662",
+      "geometry": {
+        "source": "embedded_in_baseline_odb",
+        "supplemental_lefs": []
+      },
+      "liberty_files": [
+        {
+          "bytes": 6694294,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/dynamic_node/B/flow/platforms/nangate45_3D/lib_upper/NangateOpenCellLibrary_typical.upper.lib",
+          "sha256": "119389a4bb47c6f59674178843f40becef4b64722871a51807ccb9e596ffd23a"
+        },
+        {
+          "bytes": 6700181,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/dynamic_node/B/flow/platforms/nangate45_3D/lib_bottom/NangateOpenCellLibrary_typical.bottom.lib",
+          "sha256": "ea889d210e7640fab2f1e6031fd10c387e162a6fa1b62ae56415a256b3912099"
+        }
+      ],
+      "sdc": {
+        "bytes": 129032,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_0901_20_method_test/inv_library_original_flow_20260907/runs/dynamic_node/complete/flow/results/nangate45_3D/dynamic_node/lol/4_cts.sdc",
+        "sha256": "61b48f97cbe2c32ca831cbf4cc41b723e0baebe7c2a4fd5930ea729dff3203b5"
+      },
+      "static_openroad_binary": {
+        "bytes": 87258896,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/full_repair_20260908/bin/openroad-b0b036a87d26068a66beaab597c651d9ddf9e819768950b7ccd03133ea9720a5",
+        "sha256": "b0b036a87d26068a66beaab597c651d9ddf9e819768950b7ccd03133ea9720a5"
+      },
+      "static_platform_sources": [
+        {
+          "bytes": 1766,
+          "key": "setRC.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/dynamic_node/B/flow/platforms/nangate45_3D/setRC.tcl",
+          "sha256": "c06d27333688d2df36c2d4e5de95bbac2143250829acad19ab52ee0f1b960e7d"
+        },
+        {
+          "bytes": 1859,
+          "key": "fastroute.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/dynamic_node/B/flow/platforms/nangate45_3D/fastroute.tcl",
+          "sha256": "f40cc75d0d568dcfb3c683a32e43a5cf36a0c3a64133b1147bbc33701bb687a0"
+        },
+        {
+          "bytes": 1646,
+          "key": "make_tracks.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/dynamic_node/B/flow/platforms/nangate45_3D/make_tracks.tcl",
+          "sha256": "df6e0b77dc09feca7e6a1b310434b45351362324c8de92a428d745c2c2c20f2a"
+        }
+      ],
+      "tier_master_suffixes": {
+        "bottom": "_bottom",
+        "upper": "_upper"
+      }
+    },
+    "ibex": {
+      "baseline_odb": {
+        "bytes": 8804308,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/full_repair_20260908/runs/run1/ibex/B.odb",
+        "sha256": "8bdcc932fc3a31a9f3216849754b4fb55b3c93cf96809910a3413baa0cc33ce2"
+      },
+      "constraints": {
+        "capacity_input": {
+          "path": "${WORKSPACE}/Open3DBench/Place-LoL/binaries/converted_input/default/ibex.input",
+          "sha256": "21f65a61e96cd5d82293ba92d83c2b30bf7960f8337625a962cadc732c4b53f9"
+        },
+        "clock_and_reset_protection": "derive_from_current_SDC_pin_roles_and_pre_route_topology",
+        "hbt": {
+          "boundary_margin_um": 1,
+          "local_repair_budget_um": 10,
+          "masters": [
+            "HBT_BOTIN",
+            "HBT_TOPIN"
+          ],
+          "size_um": [
+            1,
+            1
+          ],
+          "spacing_um": 1
+        },
+        "ordinary_max_displacement_um": 50,
+        "sequential_migration": "disabled",
+        "tier_capacity": {
+          "bottom": 0.8,
+          "upper": 0.8
+        }
+      },
+      "container_image": "sha256:2057c140e168ac90f0d09012c063da380f3521c35174678e965f746d8fa61662",
+      "geometry": {
+        "source": "embedded_in_baseline_odb",
+        "supplemental_lefs": []
+      },
+      "liberty_files": [
+        {
+          "bytes": 6694294,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/ibex/B/flow/platforms/nangate45_3D/lib_upper/NangateOpenCellLibrary_typical.upper.lib",
+          "sha256": "119389a4bb47c6f59674178843f40becef4b64722871a51807ccb9e596ffd23a"
+        },
+        {
+          "bytes": 6700181,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/ibex/B/flow/platforms/nangate45_3D/lib_bottom/NangateOpenCellLibrary_typical.bottom.lib",
+          "sha256": "ea889d210e7640fab2f1e6031fd10c387e162a6fa1b62ae56415a256b3912099"
+        }
+      ],
+      "sdc": {
+        "bytes": 425,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_0901_20_method_test/inv_library_original_flow_20260907/runs/ibex/complete/flow/results/nangate45_3D/ibex/lol/4_cts.sdc",
+        "sha256": "1b4c05eced55d4f73d6f177b5608ac54635209641a94aabae085113a99a1a7fc"
+      },
+      "static_openroad_binary": {
+        "bytes": 87258896,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/full_repair_20260908/bin/openroad-b0b036a87d26068a66beaab597c651d9ddf9e819768950b7ccd03133ea9720a5",
+        "sha256": "b0b036a87d26068a66beaab597c651d9ddf9e819768950b7ccd03133ea9720a5"
+      },
+      "static_platform_sources": [
+        {
+          "bytes": 1766,
+          "key": "setRC.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/ibex/B/flow/platforms/nangate45_3D/setRC.tcl",
+          "sha256": "c06d27333688d2df36c2d4e5de95bbac2143250829acad19ab52ee0f1b960e7d"
+        },
+        {
+          "bytes": 1859,
+          "key": "fastroute.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/ibex/B/flow/platforms/nangate45_3D/fastroute.tcl",
+          "sha256": "f40cc75d0d568dcfb3c683a32e43a5cf36a0c3a64133b1147bbc33701bb687a0"
+        },
+        {
+          "bytes": 1646,
+          "key": "make_tracks.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/baselines/ibex/B/flow/platforms/nangate45_3D/make_tracks.tcl",
+          "sha256": "df6e0b77dc09feca7e6a1b310434b45351362324c8de92a428d745c2c2c20f2a"
+        }
+      ],
+      "tier_master_suffixes": {
+        "bottom": "_bottom",
+        "upper": "_upper"
+      }
+    },
+    "swerv": {
+      "baseline_odb": {
+        "bytes": 44752451,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003_swerv_diagB/swerv/B.odb",
+        "sha256": "f5c4069a6b855964e19dbd260eb3bd475a8f34a2c0db1ef91f64e7e3870f8b25"
+      },
+      "constraints": {
+        "capacity_input": {
+          "path": "${WORKSPACE}/Open3DBench/Place-LoL/binaries/converted_input/default/swerv.input",
+          "sha256": "8c8944a604310f28f0b0e7c15948f11548eed23c111738584deb38fc0e530063"
+        },
+        "clock_and_reset_protection": "derive_from_current_SDC_pin_roles_and_pre_route_topology",
+        "hbt": {
+          "boundary_margin_um": 1,
+          "local_repair_budget_um": 10,
+          "masters": [
+            "HBT_BOTIN",
+            "HBT_TOPIN"
+          ],
+          "size_um": [
+            1,
+            1
+          ],
+          "spacing_um": 1
+        },
+        "ordinary_max_displacement_um": 50,
+        "sequential_migration": "disabled",
+        "tier_capacity": {
+          "bottom": 0.8,
+          "upper": 0.8
+        }
+      },
+      "container_image": "sha256:2057c140e168ac90f0d09012c063da380f3521c35174678e965f746d8fa61662",
+      "geometry": {
+        "source": "embedded_in_baseline_odb",
+        "supplemental_lefs": []
+      },
+      "liberty_files": [
+        {
+          "bytes": 6700181,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003_swerv_diagB/swerv/B_strict_reaudit3/flow/platforms/nangate45_3D/lib_bottom/NangateOpenCellLibrary_typical.bottom.lib",
+          "sha256": "ea889d210e7640fab2f1e6031fd10c387e162a6fa1b62ae56415a256b3912099"
+        },
+        {
+          "bytes": 6694294,
+          "key": "default",
+          "kind": "lib",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003_swerv_diagB/swerv/B_strict_reaudit3/flow/platforms/nangate45_3D/lib_upper/NangateOpenCellLibrary_typical.upper.lib",
+          "sha256": "119389a4bb47c6f59674178843f40becef4b64722871a51807ccb9e596ffd23a"
+        }
+      ],
+      "sdc": {
+        "bytes": 2316,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/flow/designs/nangate45_3D/swerv/swerv_anonymous_fix.sdc",
+        "sha256": "afb08c906209d7fd1bb6a23a3ae7cf80cbf14581193f6ce8d62b49eca7a39468"
+      },
+      "static_openroad_binary": {
+        "bytes": 87258896,
+        "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/full_repair_20260908/bin/openroad-b0b036a87d26068a66beaab597c651d9ddf9e819768950b7ccd03133ea9720a5",
+        "sha256": "b0b036a87d26068a66beaab597c651d9ddf9e819768950b7ccd03133ea9720a5"
+      },
+      "static_platform_sources": [
+        {
+          "bytes": 1859,
+          "key": "fastroute.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003_swerv_diagB/swerv/B_strict_reaudit3/flow/platforms/nangate45_3D/fastroute.tcl",
+          "sha256": "f40cc75d0d568dcfb3c683a32e43a5cf36a0c3a64133b1147bbc33701bb687a0"
+        },
+        {
+          "bytes": 1646,
+          "key": "make_tracks.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003_swerv_diagB/swerv/B_strict_reaudit3/flow/platforms/nangate45_3D/make_tracks.tcl",
+          "sha256": "df6e0b77dc09feca7e6a1b310434b45351362324c8de92a428d745c2c2c20f2a"
+        },
+        {
+          "bytes": 1766,
+          "key": "setRC.tcl",
+          "kind": "source",
+          "path": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/cell_reassignment_fix_lib-FS-full_repair/next_round/runs/anonymous_fix_r003_swerv_diagB/swerv/B_strict_reaudit3/flow/platforms/nangate45_3D/setRC.tcl",
+          "sha256": "c06d27333688d2df36c2d4e5de95bbac2143250829acad19ab52ee0f1b960e7d"
+        }
+      ],
+      "tier_master_suffixes": {
+        "bottom": "_bottom",
+        "upper": "_upper"
+      }
+    }
+  },
+  "package_state": "search_input_template",
+  "permitted_stage": "post_repair_legal_pre_route",
+  "runtime_access": "individual_input_files",
+  "schema": "general_method_search_inputs_v1"
+}

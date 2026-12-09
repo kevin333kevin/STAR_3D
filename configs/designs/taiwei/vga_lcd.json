@@ -1,0 +1,97 @@
+{
+  "design": "vga_lcd",
+  "internal_design": "ls_opencores_vga_lcd",
+  "flow": "taiwei",
+  "top": "vga_enh_top",
+  "rtl": [
+    "taiwei/vga_lcd/inputs/include/rtl/generic_dpram.v",
+    "taiwei/vga_lcd/inputs/include/rtl/generic_spram.v",
+    "taiwei/vga_lcd/inputs/include/rtl/timescale.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_clkgen.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_colproc.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_csm_pb.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_cur_cregs.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_curproc.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_defines.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_enh_top.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_fifo.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_fifo_dc.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_pgen.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_tgen.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_vtim.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_wb_master.v",
+    "taiwei/vga_lcd/inputs/include/rtl/vga_wb_slave.v"
+  ],
+  "include_dirs": [
+    "taiwei/vga_lcd/inputs/include/rtl"
+  ],
+  "original_sdc": "taiwei/vga_lcd/inputs/original.sdc",
+  "resolved_values": {
+    "DESIGN_NAME": "vga_enh_top",
+    "DESIGN_NICKNAME": "ls_opencores_vga_lcd",
+    "VERILOG_FILES": "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/generic_dpram.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/generic_spram.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/timescale.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_clkgen.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_colproc.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_csm_pb.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_cur_cregs.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_curproc.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_defines.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_enh_top.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_fifo.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_fifo_dc.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_pgen.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_tgen.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_vtim.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_wb_master.v ${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_wb_slave.v",
+    "VERILOG_INCLUDE_DIRS": "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl",
+    "VERILOG_DEFINES": "",
+    "SDC_FILE": "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/constraint.sdc",
+    "ADDITIONAL_LIBS": "",
+    "ADDITIONAL_LEFS": "",
+    "DIE_AREA": "",
+    "CORE_AREA": "",
+    "CORE_UTILIZATION": "60",
+    "CORE_ASPECT_RATIO": "1.0",
+    "CORE_MARGIN": "5",
+    "ABC_AREA": "1",
+    "SYNTH_HIERARCHICAL": "",
+    "SYNTH_MEMORY_MAX_BITS": "16384",
+    "SKIP_GATE_CLONING": "0"
+  },
+  "configs": {
+    "config.mk": "taiwei/vga_lcd/inputs/config/config.mk",
+    "config2d.mk": "taiwei/vga_lcd/inputs/config/config2d.mk"
+  },
+  "threads": 8,
+  "path_map": {
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/generic_dpram.v": "taiwei/vga_lcd/inputs/include/rtl/generic_dpram.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/generic_spram.v": "taiwei/vga_lcd/inputs/include/rtl/generic_spram.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/timescale.v": "taiwei/vga_lcd/inputs/include/rtl/timescale.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_clkgen.v": "taiwei/vga_lcd/inputs/include/rtl/vga_clkgen.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_colproc.v": "taiwei/vga_lcd/inputs/include/rtl/vga_colproc.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_csm_pb.v": "taiwei/vga_lcd/inputs/include/rtl/vga_csm_pb.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_cur_cregs.v": "taiwei/vga_lcd/inputs/include/rtl/vga_cur_cregs.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_curproc.v": "taiwei/vga_lcd/inputs/include/rtl/vga_curproc.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_defines.v": "taiwei/vga_lcd/inputs/include/rtl/vga_defines.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_enh_top.v": "taiwei/vga_lcd/inputs/include/rtl/vga_enh_top.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_fifo.v": "taiwei/vga_lcd/inputs/include/rtl/vga_fifo.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_fifo_dc.v": "taiwei/vga_lcd/inputs/include/rtl/vga_fifo_dc.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_pgen.v": "taiwei/vga_lcd/inputs/include/rtl/vga_pgen.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_tgen.v": "taiwei/vga_lcd/inputs/include/rtl/vga_tgen.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_vtim.v": "taiwei/vga_lcd/inputs/include/rtl/vga_vtim.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_wb_master.v": "taiwei/vga_lcd/inputs/include/rtl/vga_wb_master.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/rtl/vga_wb_slave.v": "taiwei/vga_lcd/inputs/include/rtl/vga_wb_slave.v",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/inputs/nangate45_3D/ls_opencores_vga_lcd/constraint.sdc": "taiwei/vga_lcd/inputs/models/5fe9d9c0e551057e_constraint.sdc",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/flow_snapshot/platforms/nangate45_3D/lib_bottom/NangateOpenCellLibrary_typical.bottom.lib": "taiwei/vga_lcd/inputs/models/36d74d8bdbf46390_NangateOpenCellLibrary_typical.bottom.lib",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/flow_snapshot/platforms/nangate45_3D/lib_upper/NangateOpenCellLibrary_typical.upper.lib": "taiwei/vga_lcd/inputs/models/119389a4bb47c6f5_NangateOpenCellLibrary_typical.upper.lib",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/flow_snapshot/platforms/nangate45_3D/lef/NangateOpenCellLibrary.tech21.lef": "taiwei/vga_lcd/inputs/models/c089fdac25e00244_NangateOpenCellLibrary.tech21.lef",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/flow_snapshot/platforms/nangate45_3D/lef_bottom/NangateOpenCellLibrary.macro.mod.bottom.lef": "taiwei/vga_lcd/inputs/models/0cfb58815a2943bb_NangateOpenCellLibrary.macro.mod.bottom.lef",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/flow_snapshot/platforms/nangate45_3D/lef_upper/NangateOpenCellLibrary.macro.mod.upper.lef": "taiwei/vga_lcd/inputs/models/165a8165604d32f7_NangateOpenCellLibrary.macro.mod.upper.lef",
+    "${WORKSPACE}/TaiWei/benchmark_baseline_v2/continuation_first10_20261013/flow_snapshot/platforms/nangate45_3D/NangateOpenCellLibrary.tech.rcx_patterns.rules": "taiwei/vga_lcd/inputs/models/35e8d1b761ebf0b4_NangateOpenCellLibrary.tech.rcx_patterns.rules"
+  },
+  "frontend_models": {
+    "2d": {
+      "ADDITIONAL_LIBS": [],
+      "ADDITIONAL_LEFS": []
+    },
+    "3d": {
+      "ADDITIONAL_LIBS": [],
+      "ADDITIONAL_LEFS": []
+    }
+  },
+  "routing": {
+    "profile": "v180_B",
+    "end_iter": 1,
+    "seed": 0,
+    "k": 0,
+    "continuation": false,
+    "threads": 8
+  }
+}

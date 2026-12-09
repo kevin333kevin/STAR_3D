@@ -1,0 +1,103 @@
+\begin{table*}[!t]
+\vspace{-.5in}
+\centering
+\caption{Routed timing and physical results on Open3DBench and TaiWei. Timing gains and power/area/DRC reductions are percentages; positive values indicate improvement. Open3DBench: Baseline is the flow before \texttt{repair\_timing}; Baseline$_{\mathrm{opt}}$ includes timing optimization. Gain$_1$(\%): Baseline $\rightarrow$ Baseline$_{\mathrm{opt}}$; Gain$_2$(\%): Baseline$_{\mathrm{opt}}$ $\rightarrow$ Ours. TaiWei timing gains compare Ours with Baseline$_{\mathrm{opt}}$.
+All power, area, and DRC reductions compare Ours with Baseline$_{\mathrm{opt}}$. K$=10^3$ and M$=10^6$ (TNS values in ns).
+Policies: J, joint partition; I, paired interaction; C, endpoint coloring; R, native repair.
+Green indicates improvement; red indicates regression. Reduction regressions in $[-0.10\%,0)$ are uncolored.
+$^{\dagger}$: Algorithm-development design.
+}
+\label{tab:crossflow_results}
+\label{tab:open3dbench}
+\label{tab:taiwei}
+\begingroup
+\fontsize{7.2}{8.0}\selectfont
+\setlength{\tabcolsep}{2.2pt} % Open3DBench: fit 14 columns at the same 8 pt font as TaiWei
+\renewcommand{\arraystretch}{0.77}
+\setlength{\extrarowheight}{0pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lc|ccccc|ccccc|ccc@{}}
+\toprule
+\rowcolor{white}
+& & \multicolumn{5}{c|}{\textbf{WNS (ns)}} & \multicolumn{5}{c|}{\textbf{TNS (ns)}} & \multicolumn{3}{c}{\textbf{Reduction (\%)}} \\
+\rowcolor{white}
+\multirow{-2}{*}{\textbf{Design}} & \multirow{-2}{*}{\textbf{Policy}} & \textbf{Baseline} & \textbf{Baseline$_{\mathrm{opt}}$} & \textbf{Ours} & \textbf{Gain$_1$(\%)} & \textbf{Gain$_2$(\%)} & \textbf{Baseline} & \textbf{Baseline$_{\mathrm{opt}}$} & \textbf{Ours} & \textbf{Gain$_1$(\%)} & \textbf{Gain$_2$(\%)} & \textbf{Power} & \textbf{Area} & \textbf{DRC} \\
+\midrule
+\textsf{aes}$^{\dagger}$ & J & -0.26 & -0.27 & -0.15 & \STbad{-5.65} & \STgood{+45.28} & -10.93 & -9.62 & -7.62 & \STgood{+11.99} & \STgood{+20.72} & \STgood{+0.01} & \STwhite{-0.01} & \STgood{+1.92} \\
+\textsf{dynamic\_node}$^{\dagger}$ & I & -0.22 & -0.15 & -0.10 & \STgood{+31.17} & \STgood{+28.58} & -0.31 & -0.18 & -0.11 & \STgood{+41.46} & \STgood{+38.28} & \STwhite{-0.04} & \STwhite{-0.04} & \STgood{+0.48} \\
+\textsf{ibex}$^{\dagger}$ & C & -0.11 & -0.06 & -0.04 & \STgood{+43.58} & \STgood{+33.56} & -13.46 & -4.37 & -2.97 & \STgood{+67.54} & \STgood{+32.14} & \STbad{-0.30} & \STbad{-0.12} & \STbad{-4.17} \\
+\textsf{jpeg}$^{\dagger}$ & R & -0.52 & -0.41 & -0.40 & \STgood{+20.62} & \STgood{+1.99} & -210.46 & -194.88 & -193.36 & \STgood{+7.40} & \STgood{+0.78} & \STbad{-1.65} & \STbad{-0.68} & \STgood{+0.03} \\
+\textsf{bp\_fe} & I & -1.14 & -0.91 & -0.90 & \STgood{+20.11} & \STgood{+1.53} & -765.78 & -464.71 & -431.64 & \STgood{+39.32} & \STgood{+7.12} & \STgood{+0.01} & \STwhite{-0.00} & \STgood{+0.49} \\
+\textsf{bp\_multi} & J & -6.29 & -6.25 & -6.25 & \STgood{+0.71} & \STbad{-0.02} & -10.04K & -9.30K & -9.14K & \STgood{+7.36} & \STgood{+1.74} & \STwhite{-0.00} & \STwhite{-0.00} & \STgood{+0.12} \\
+\textsf{swerv} & C & -1.01 & -1.01 & -0.88 & \STbad{-0.08} & \STgood{+12.59} & -386.90 & -386.90 & -384.87 & \STgood{+0.00} & \STgood{+0.52} & \STwhite{-0.01} & \STwhite{-0.05} & \STbad{-0.14} \\
+\textsf{swerv\_wrapper}$^{\dagger}$ & R & -1.57 & -1.26 & -1.05 & \STgood{+19.75} & \STgood{+16.85} & -1.48K & -1.12K & -930.02 & \STgood{+24.40} & \STgood{+16.60} & \STwhite{-0.02} & \STwhite{-0.00} & \STbad{-1.83} \\
+\textsf{ariane133} & C & -0.99 & -0.25 & 0.00 & \STgood{+74.74} & \STgood{+100.00} & -1.77K & -154.15 & 0.00 & \STgood{+91.30} & \STgood{+100.00} & \STwhite{-0.02} & \STwhite{-0.01} & \STgood{+0.28} \\
+\textsf{ariane136} & R & -1.22 & -1.00 & -0.97 & \STgood{+18.05} & \STgood{+3.22} & -2.83K & -2.25K & -2.13K & \STgood{+20.52} & \STgood{+5.12} & \STgood{+0.01} & \STwhite{-0.00} & \STbad{-0.43} \\
+\textsf{bp} & R & -4.87 & -4.82 & -4.82 & \STgood{+1.07} & \STgood{+0.04} & -773.33 & -104.31 & -38.84 & \STgood{+86.51} & \STgood{+62.76} & \STgood{+0.00} & \STwhite{-0.00} & \STbad{-0.18} \\
+\textsf{bp\_be} & C & -0.40 & -0.09 & 0.00 & \STgood{+77.23} & \STgood{+100.00} & -27.04 & -4.29 & 0.00 & \STgood{+84.13} & \STgood{+100.00} & \STwhite{-0.03} & \STwhite{-0.02} & \STbad{-0.67} \\
+\midrule
+\rowcolor{white}
+\textbf{O3DB Average (12 designs)} & \STna & \STna & \STna & \STna & \STgood{+25.11} & \STgood{+28.64} & \STna & \STna & \STna & \STgood{+40.16} & \STgood{+32.15} & \STbad{-0.17} & \STwhite{-0.08} & \STbad{-0.34} \\
+\bottomrule
+\end{tabular*}
+\par\vspace{7pt}
+\setlength{\tabcolsep}{3.0pt} % TaiWei: roomier spacing, identical 8 pt font
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lc|ccc|ccc|ccc@{}}
+\toprule
+\rowcolor{white}
+& & \multicolumn{3}{c|}{\textbf{WNS (ns)}} & \multicolumn{3}{c|}{\textbf{TNS (ns)}} & \multicolumn{3}{c}{\textbf{Reduction (\%)}} \\
+\rowcolor{white}
+\multirow{-2}{*}{\textbf{Design}} & \multirow{-2}{*}{\textbf{Policy}} & \textbf{Baseline$_{\mathrm{opt}}$} & \textbf{Ours} & \textbf{Gain (\%)} & \textbf{Baseline$_{\mathrm{opt}}$} & \textbf{Ours} & \textbf{Gain (\%)} & \textbf{Power} & \textbf{Area} & \textbf{DRC} \\
+\midrule
+\textsf{aes} & R & -0.07 & -0.05 & \STgood{+22.93} & -2.25 & -1.46 & \STgood{+34.98} & \STwhite{-0.01} & \STwhite{0.00} & \STgood{+0.11} \\
+\textsf{dynamic\_node} & J & -0.24 & -0.22 & \STgood{+7.52} & -37.51 & -37.13 & \STgood{+1.00} & \STwhite{-0.00} & \STwhite{0.00} & \STbad{-0.64} \\
+\textsf{ibex} & C & -4.66 & -3.34 & \STgood{+28.22} & -6.05K & -4.39K & \STgood{+27.50} & \STbad{-0.47} & \STwhite{0.00} & \STgood{+1.11} \\
+\textsf{jpeg} & I & -25.08 & -17.80 & \STgood{+29.03} & -74.55K & -48.00K & \STgood{+35.61} & \STgood{+2.61} & \STwhite{0.00} & \STbad{-0.48} \\
+\textsf{bp\_fe} & C & -3.51 & -3.25 & \STgood{+7.65} & -6.18K & -5.83K & \STgood{+5.70} & \STgood{+0.06} & \STwhite{0.00} & \STgood{+0.54} \\
+\textsf{bp\_multi} & R & -53.24 & -53.31 & \STbad{-0.14} & -259.83K & -263.69K & \STbad{-1.49} & \STwhite{-0.07} & \STwhite{0.00} & \STgood{+0.33} \\
+\textsf{swerv} & R & -0.70 & -0.66 & \STgood{+5.33} & -470.53 & -455.93 & \STgood{+3.10} & \STwhite{-0.01} & \STwhite{0.00} & \STwhite{-0.04} \\
+\textsf{swerv\_wrapper} & J & -0.54 & -0.53 & \STgood{+2.06} & -689.91 & -715.89 & \STbad{-3.77} & \STwhite{-0.00} & \STwhite{0.00} & \STbad{-0.93} \\
+\textsf{ariane133} & J & -135.87 & -139.38 & \STbad{-2.58} & -2.24M & -2.12M & \STgood{+5.71} & \STgood{+0.05} & \STwhite{0.00} & \STgood{+0.02} \\
+\textsf{ariane136} & R & -383.72 & -217.84 & \STgood{+43.23} & -5.47M & -3.27M & \STgood{+40.23} & \STgood{+0.07} & \STwhite{0.00} & \STbad{-0.62} \\
+\textsf{bp} & I & -16.85 & -16.31 & \STgood{+3.16} & -121.31K & -117.58K & \STgood{+3.07} & \STgood{+0.03} & \STwhite{0.00} & \STgood{+0.12} \\
+\textsf{bp\_be} & J & -0.61 & -0.57 & \STgood{+5.42} & -204.23 & -203.54 & \STgood{+0.34} & \STwhite{-0.01} & \STwhite{0.00} & \STbad{-0.31} \\
+\textsf{mediumboom} & J & -10.50 & -10.11 & \STgood{+3.78} & -53.88K & -53.39K & \STgood{+0.90} & \STwhite{-0.01} & \STwhite{0.00} & \STbad{-0.36} \\
+\textsf{fpu} & J & -2.48 & -2.46 & \STgood{+0.45} & -3.41K & -3.43K & \STbad{-0.56} & \STwhite{-0.01} & \STwhite{0.00} & \STbad{-1.13} \\
+\textsf{sha3rocket} & I & -0.75 & -0.75 & \STbad{-0.15} & -1.42K & -1.41K & \STgood{+0.53} & \STgood{+0.06} & \STwhite{0.00} & \STgood{+0.33} \\
+\textsf{smallboom} & C & -2.46 & -2.45 & \STgood{+0.21} & -16.02K & -16.12K & \STbad{-0.66} & \STgood{+0.01} & \STwhite{0.00} & \STgood{+0.14} \\
+\textsf{gran\_10} & J & -40.59 & -40.53 & \STgood{+0.16} & -2.38K & -2.38K & \STgood{+0.09} & \STgood{+0.07} & \STwhite{0.00} & \STgood{+0.45} \\
+\textsf{gran\_16} & J & -50.34 & -50.32 & \STgood{+0.03} & -3.42K & -3.42K & \STgood{+0.08} & \STgood{+0.06} & \STwhite{0.00} & \STwhite{-0.06} \\
+\textsf{gran\_17} & I & -89.23 & -89.21 & \STgood{+0.02} & -20.39K & -20.38K & \STgood{+0.01} & \STgood{+0.03} & \STwhite{0.00} & \STgood{+0.52} \\
+\textsf{gran\_19} & I & -95.01 & -95.03 & \STbad{-0.02} & -6.66K & -6.65K & \STgood{+0.11} & \STgood{+0.08} & \STwhite{0.00} & \STgood{+0.36} \\
+\textsf{gran\_21} & J & -71.77 & -71.76 & \STgood{+0.02} & -107.61 & -107.56 & \STgood{+0.04} & \STgood{+0.01} & \STwhite{0.00} & \STbad{-0.21} \\
+\textsf{gran\_8} & R & -58.48 & -58.47 & \STgood{+0.01} & -23.43K & -23.42K & \STgood{+0.01} & \STgood{+0.08} & \STwhite{0.00} & \STgood{+0.36} \\
+\textsf{nvdla\_cacc} & J & -5.31 & -4.87 & \STgood{+8.25} & -5.04K & -4.76K & \STgood{+5.50} & \STgood{+0.08} & \STwhite{0.00} & \STbad{-0.23} \\
+\textsf{des\_perf\_opt} & I & -13.20 & -9.61 & \STgood{+27.15} & -17.81K & -13.12K & \STgood{+26.35} & \STbad{-0.89} & \STwhite{0.00} & \STgood{+0.27} \\
+\textsf{ethernet} & J & -0.75 & -0.71 & \STgood{+5.02} & -165.36 & -157.13 & \STgood{+4.97} & \STwhite{-0.01} & \STwhite{0.00} & \STbad{-0.49} \\
+\textsf{wb\_conmax} & R & -0.45 & -0.43 & \STgood{+4.82} & -369.59 & -373.19 & \STbad{-0.97} & \STgood{+0.06} & \STwhite{0.00} & \STgood{+0.08} \\
+\textsf{loopbackniclargeboom} & J & -0.37 & -0.36 & \STgood{+1.04} & -645.67 & -652.62 & \STbad{-1.08} & \STwhite{-0.01} & \STwhite{0.00} & \STgood{+1.15} \\
+\textsf{vga\_lcd} & C & -0.94 & -0.84 & \STgood{+10.89} & -209.28 & -192.81 & \STgood{+7.87} & \STgood{+0.08} & \STwhite{0.00} & \STgood{+0.11} \\
+\textsf{pci} & R & -1.95 & -0.84 & \STgood{+56.85} & -620.06 & -228.46 & \STgood{+63.15} & \STgood{+0.39} & \STwhite{0.00} & \STgood{+0.51} \\
+\textsf{mem\_ctrl} & R & -0.09 & -0.08 & \STgood{+1.48} & -3.16 & -2.40 & \STgood{+24.22} & \STgood{+0.05} & \STwhite{0.00} & \STgood{+2.93} \\
+\textsf{sodor5stage} & J & -0.85 & -0.81 & \STgood{+4.91} & -32.38 & -30.59 & \STgood{+5.50} & \STwhite{-0.06} & \STwhite{0.00} & \STbad{-0.45} \\
+\textsf{vexriscvfullnommunocache} & I & -0.47 & -0.46 & \STgood{+1.16} & -55.06 & -55.12 & \STbad{-0.12} & \STwhite{-0.03} & \STwhite{0.00} & \STgood{+0.56} \\
+\textsf{nvdla\_rubik} & R & -11.45 & -7.70 & \STgood{+32.78} & -20.36K & -12.24K & \STgood{+39.90} & \STgood{+0.58} & \STwhite{0.00} & \STgood{+0.36} \\
+\textsf{systemcaes} & C & -0.60 & -0.12 & \STgood{+79.54} & -195.04 & -10.80 & \STgood{+94.46} & \STgood{+0.30} & \STwhite{0.00} & \STbad{-2.11} \\
+\textsf{usb\_funct} & R & -1.07 & -0.03 & \STgood{+97.17} & -9.12 & -0.22 & \STgood{+97.61} & \STgood{+2.99} & \STwhite{0.00} & \STgood{+0.41} \\
+\textsf{rocket} & C & -1.46 & -1.48 & \STbad{-1.00} & -1.01K & -1.01K & \STgood{+0.76} & \STwhite{-0.10} & \STwhite{0.00} & \STgood{+0.58} \\
+\textsf{nvdla\_bdma} & R & -0.16 & -0.05 & \STgood{+66.36} & -28.60 & -4.52 & \STgood{+84.21} & \STgood{+0.12} & \STwhite{0.00} & \STbad{-0.87} \\
+\textsf{rv32rocket} & I & -1.24 & -1.23 & \STgood{+0.19} & -684.04 & -677.66 & \STgood{+0.93} & \STbad{-0.30} & \STwhite{0.00} & \STgood{+0.30} \\
+\textsf{des\_area\_opt} & J & -0.18 & -0.18 & \STgood{+2.24} & -4.95 & -4.91 & \STgood{+0.77} & \STwhite{-0.03} & \STwhite{0.00} & \STgood{+2.28} \\
+\textsf{tv80} & C & -0.22 & -0.22 & \STgood{+2.44} & -34.82 & -34.11 & \STgood{+2.04} & \STgood{+0.06} & \STwhite{0.00} & \STbad{-1.23} \\
+\textsf{sodorucode} & R & -1.86 & -1.86 & \STgood{+0.16} & -2.12K & -2.13K & \STbad{-0.16} & \STwhite{-0.02} & \STwhite{0.00} & \STgood{+0.46} \\
+\textsf{spi} & R & -0.12 & -0.12 & \STgood{+0.90} & -9.17 & -9.04 & \STgood{+1.48} & \STwhite{-0.02} & \STwhite{0.00} & \STgood{+0.21} \\
+\midrule
+\rowcolor{white}
+\textbf{TaiWei Average (42 designs)} & \STna & \STna & \STna & \STgood{+13.30} & \STna & \STna & \STgood{+14.52} & \STgood{+0.14} & \STwhite{0.00} & \STgood{+0.11} \\
+\bottomrule
+\end{tabular*}
+\vspace{3pt}
+% \parbox{\textwidth}{\fontsize{6.6}{7.4}\selectfont
+% }
+\endgroup
+\vspace{-.1in}
+\end{table*}

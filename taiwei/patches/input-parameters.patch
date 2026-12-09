@@ -1,0 +1,21 @@
+--- a/scripts_openroad/synth.tcl
++++ b/scripts_openroad/synth.tcl
+@@ -113,7 +113,7 @@
+ json -o $::env(RESULTS_DIR)/mem.json
+ # Run report and check here so as to fail early if this synthesis run is doomed
+ exec -- $::env(PYTHON_EXE) $::env(OPENROAD_SCRIPTS_DIR)/mem_dump.py \
+-  --max-bits 4096 $::env(RESULTS_DIR)/mem.json
++  --max-bits [expr {[info exists ::env(SYNTH_MEMORY_MAX_BITS)] ? $::env(SYNTH_MEMORY_MAX_BITS) : 4096}] $::env(RESULTS_DIR)/mem.json
+ 
+ if { [env_var_exists_and_non_empty SYNTH_RETIME_MODULES] } {
+   select $::env(SYNTH_RETIME_MODULES)
+--- a/scripts_openroad/util.tcl
++++ b/scripts_openroad/util.tcl
+@@ -19,6 +19,7 @@
+   append_env_var additional_args HOLD_SLACK_MARGIN -hold_margin 1
+   append_env_var additional_args SETUP_MOVE_SEQUENCE -sequence 1
+   append_env_var additional_args TNS_END_PERCENT -repair_tns 1
++  append_env_var additional_args REPAIR_TIMING_MAX_BUFFER_PERCENT -max_buffer_percent 1
+   append_env_var additional_args SKIP_PIN_SWAP -skip_pin_swap 0
+   append_env_var additional_args SKIP_GATE_CLONING -skip_gate_cloning 0
+   append_env_var additional_args SKIP_BUFFER_REMOVAL -skip_buffer_removal 0

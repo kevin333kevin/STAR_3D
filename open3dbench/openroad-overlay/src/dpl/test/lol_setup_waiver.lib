@@ -1,0 +1,76 @@
+library (lol_setup_waiver) {
+  delay_model : table_lookup;
+  time_unit : "1ns";
+  voltage_unit : "1V";
+  current_unit : "1mA";
+  pulling_resistance_unit : "1kohm";
+  capacitive_load_unit (1, pf);
+  leakage_power_unit : "1nW";
+  nom_process : 1;
+  nom_voltage : 1;
+  nom_temperature : 25;
+  input_threshold_pct_rise : 50;
+  input_threshold_pct_fall : 50;
+  output_threshold_pct_rise : 50;
+  output_threshold_pct_fall : 50;
+  slew_lower_threshold_pct_rise : 20;
+  slew_upper_threshold_pct_rise : 80;
+  slew_lower_threshold_pct_fall : 20;
+  slew_upper_threshold_pct_fall : 80;
+  cell (BUF_X1_bottom) {
+    area : 1;
+    pin (A) { direction : input; capacitance : 0.001; }
+    pin (Y) {
+      direction : output; function : "A"; max_capacitance : 10;
+      timing () {
+        related_pin : "A"; timing_sense : positive_unate;
+        cell_rise (scalar) { values ("0.1"); }
+        cell_fall (scalar) { values ("0.1"); }
+        rise_transition (scalar) { values ("0.02"); }
+        fall_transition (scalar) { values ("0.02"); }
+      }
+    }
+  }
+  cell (BUF_X1_upper) {
+    area : 1;
+    pin (A) { direction : input; capacitance : 0.001; }
+    pin (Y) {
+      direction : output; function : "A"; max_capacitance : 10;
+      timing () {
+        related_pin : "A"; timing_sense : positive_unate;
+        cell_rise (scalar) { values ("0.2"); }
+        cell_fall (scalar) { values ("0.2"); }
+        rise_transition (scalar) { values ("0.02"); }
+        fall_transition (scalar) { values ("0.02"); }
+      }
+    }
+  }
+  cell (HBT_BOTIN) {
+    area : 1;
+    pin (BOT) { direction : input; capacitance : 0.001; }
+    pin (TOP) {
+      direction : output; function : "BOT"; max_capacitance : 10;
+      timing () {
+        related_pin : "BOT"; timing_sense : positive_unate;
+        cell_rise (scalar) { values ("0.001"); }
+        cell_fall (scalar) { values ("0.001"); }
+        rise_transition (scalar) { values ("0.02"); }
+        fall_transition (scalar) { values ("0.02"); }
+      }
+    }
+  }
+  cell (HBT_TOPIN) {
+    area : 1;
+    pin (TOP) { direction : input; capacitance : 0.001; }
+    pin (BOT) {
+      direction : output; function : "TOP"; max_capacitance : 10;
+      timing () {
+        related_pin : "TOP"; timing_sense : positive_unate;
+        cell_rise (scalar) { values ("0.001"); }
+        cell_fall (scalar) { values ("0.001"); }
+        rise_transition (scalar) { values ("0.02"); }
+        fall_transition (scalar) { values ("0.02"); }
+      }
+    }
+  }
+}

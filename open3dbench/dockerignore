@@ -1,0 +1,4 @@
+*
+!openroad-src/
+!openroad-src/**
+openroad-src/build*/

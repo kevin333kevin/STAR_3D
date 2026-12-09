@@ -1,2 +1,76 @@
 # STAR-3D
-Complete source code, datasets, and experimental results for STAR-3D.
+
+Cell reassignment algorithms, flow integrations, and datasets for 12
+Open3DBench and 42 TaiWei cases. Results are provided in
+`results/result_table_revised_v3.tex`.
+
+| Resource | Address |
+| --- | --- |
+| STAR-3D GitHub repository | |
+| STAR-3D Zenodo data | [Download dataset](https://zenodo.org/records/24978724?preview=1&token=eyJhbGciOiJIUzUxMiJ9.eyJpZCI6ImU1MTUyY2MzLTllMjAtNDI3ZS1hODBkLTU1N2RlYjg1ZjZkMiIsImRhdGEiOnt9LCJyYW5kb20iOiJmZGNlOGFlYTdiZTE0YWY5ODUyNmZkYzhiOTY0NmU4NCJ9.pSUbBaveXfupDpLE5OO4U4njVv9iflCIiA1EmZwzBeF5X4kT5_mCmudvbzvkeJuNSfUVYqzUfoVZ5oDGfflAaQ) |
+
+Upstream download URLs and revisions are specified in `upstream.lock.json`.
+
+## Contents
+
+- Open3DBench V180 (`v1.8.0-dev`) and TaiWei budget4
+  (`V003_fast_v5_budget4_v1`) source overlays.
+- Prerequisite tool fixes, build scripts, exact upstream commits, and per-design
+  configuration files. Complete upstream tools are downloaded separately.
+- PPA measurements and final-candidate selection summaries.
+- Four separately downloadable data archives containing input RTL, constraints,
+  placement inputs, checkpoints, and evaluated physical outputs.
+- [Prompt for discovering a cell reassignment algorithm](prompts/README.md).
+
+STAR-3D uses four policies: joint partition (J), paired
+interaction (I), endpoint coloring (C), and native repair (R).
+
+| Flow | Early slots per policy | Total early slots | Final candidate cap |
+| --- | ---: | ---: | ---: |
+| Open3DBench V180 | 8 | 32 | 8 |
+| TaiWei budget4 | 4 | 16 | 8 |
+
+Each dispatched proposal consumes one slot. The final candidate set is fixed
+before detailed routing; the selected routed output is returned directly.
+
+## Setup
+
+Use Linux, CPython 3.9, a C++17 compiler, NumPy 1.26.4, and SciPy 1.13.1.
+Open3DBench requires Docker. The default TaiWei launchers require a functioning
+systemd user manager and cgroup v2 for their bounded execution envelope.
+
+```bash
+export RELEASE=/absolute/path/to/STAR-3D
+export WORKSPACE=/absolute/path/to/new/workspace
+export DATA_ROOT=/absolute/path/to/extracted/data
+export PYTHON_BIN=/absolute/path/to/python3.9
+cd "$RELEASE"
+"$PYTHON_BIN" -m pip install -r requirements-test.txt
+"$PYTHON_BIN" -B scripts/verify_release.py
+```
+
+Download the archives named in `release.json` and the dataset file list
+`FILES.json` from Zenodo.
+Verify and extract each archive into the same `DATA_ROOT`:
+
+```bash
+"$PYTHON_BIN" -B scripts/data.py --archive /downloads/star3d-open3dbench-inputs-v1.tar.zst --out "$DATA_ROOT"
+"$PYTHON_BIN" -B scripts/data.py --archive /downloads/star3d-open3dbench-results-v1.tar.zst --out "$DATA_ROOT"
+"$PYTHON_BIN" -B scripts/data.py --archive /downloads/star3d-taiwei-inputs-v1.tar.zst --out "$DATA_ROOT"
+"$PYTHON_BIN" -B scripts/data.py --archive /downloads/star3d-taiwei-results-v1.tar.zst --out "$DATA_ROOT"
+"$PYTHON_BIN" -B scripts/verify_release.py --data-root "$DATA_ROOT" --data-manifest /downloads/FILES.json
+```
+
+See [installation](docs/installation.md), [reproduction](docs/reproduction.md),
+[data layout](docs/data.md), and [result interpretation](docs/results.md).
+The [tool correction map](docs/tool-fixes.md) identifies each prerequisite fix.
+`results/artifact-inventory.csv` lists file counts and sizes for every case.
+
+The runtime optimizer executes the algorithm code with native EDA feedback.
+See [reproduction](docs/reproduction.md) for commands.
+
+## Licensing
+
+Original STAR-3D code is distributed under MIT. Upstream patches, helper code,
+libraries, and benchmark RTL retain their original license terms. See
+[NOTICE](NOTICE.md), `licenses/`, and notices in individual source files.

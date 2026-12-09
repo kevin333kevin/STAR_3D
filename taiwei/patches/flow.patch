@@ -1,0 +1,518 @@
+diff --git a/Makefile b/Makefile
+index aaf9948..1f21563 100644
+--- a/Makefile
++++ b/Makefile
+@@ -95,6 +95,11 @@ export YOSYS_EXE    ?= $(shell which yosys)
+ export STA_EXE      ?= $(shell which sta)
+ export PYTHON_EXE   ?= $(shell which python3)
+ export EXTRACT_EVAL_METRICS_PY ?= $(UTILS_DIR)/extract_eval_metrics.py
++export CELL_REASSIGN_ALGORITHM ?= none
++export CELL_REASSIGN_DRT_PROFILE ?= v180_B
++export CELL_REASSIGN_PYTHON ?= python3.9
++export CELL_REASSIGN_OUT ?= $(WORK_HOME)/cell_reassignment/$(PLATFORM)/$(DESIGN_NICKNAME)/$(FLOW_VARIANT)/$(if $(filter V180_taiwei_V001 V180_taiwei_V002 V180_taiwei_V003,$(CELL_REASSIGN_ALGORITHM)),$(CELL_REASSIGN_ALGORITHM),v180)
++export CELL_REASSIGN_FINAL_N ?= 8
+ 
+ OPENROAD_ARGS = -no_init -threads ${NUM_CORES} -exit
+ OPENROAD_CMD  = $(OPENROAD_EXE) $(OPENROAD_ARGS)
+@@ -121,7 +126,7 @@ endef
+ define _run_with_tmp_log
+ 	@tmp_log="$(1).tmp"; \
+ 	rm -f "$$tmp_log"; \
+-	{ $(2); } 2>&1 | tee "$$tmp_log"; \
++	{ $(PYTHON_EXE) -B $(FLOW_HOME)/cell_reassignment/common/stage_process.py --stage "$(notdir $(basename $(1)))" -- /usr/bin/env $(2); } 2>&1 | tee "$$tmp_log"; \
+ 	cmd_status=$${PIPESTATUS[0]}; \
+ 	mv -f "$$tmp_log" "$(1)"; \
+ 	exit $$cmd_status
+@@ -235,6 +240,10 @@ LEF_FILES_POSTROUTE_OWNER ?= $(LEF_FILES_CTS)
+ # ============ OpenROAD (ord-*) ===========
+ # =========================================
+ .PHONY: ord-versions
++.PHONY: ord-cell-reassign-env
++ord-cell-reassign-env:
++	@$(PYTHON_EXE) -B $(FLOW_HOME)/cell_reassignment/common/capture_environment.py
++
+ ord-versions:
+ 	@echo "[ORD] Tool versions"
+ 	@$(call _mkstdirs)
+@@ -312,7 +321,7 @@ ord-tier-partition:
+ 	$(call _run_with_tmp_log,$(LOG_DIR)/2_tritonpart.log,$(OPENROAD_CMD) $(OPENROAD_SCRIPTS_DIR)/tier_partition.tcl)
+ 	@echo "[ORD] Copy 2D artifacts to $(3D_PLATFORM)"
+ 	@mkdir -p $(WORK_HOME)/results/$(3D_PLATFORM)/$(DESIGN_NICKNAME)/$(FLOW_VARIANT)
+-	@cp -rf $(RESULTS_DIR)/* $(WORK_HOME)/results/$(3D_PLATFORM)/$(DESIGN_NICKNAME)/$(FLOW_VARIANT)/ || true
++	@$(PYTHON_EXE) -B $(FLOW_HOME)/cell_reassignment/common/stage_process.py --stage bootstrap_handoff_copy --kind leaf -- cp -rf $(RESULTS_DIR)/* $(WORK_HOME)/results/$(3D_PLATFORM)/$(DESIGN_NICKNAME)/$(FLOW_VARIANT)/ || true
+ 
+ .PHONY: ord-test-partition
+ ord-test-partition:
+@@ -471,23 +480,44 @@ ord-cts-post:
+ 	$(call _run_with_tmp_log,$(LOG_DIR)/4_1_cts_post.log,LEF_FILES="$(LEF_FILES_CTS_RECEIVE)" COVER_LAYER="$(COVER_LAYER)" $(TIME_CMD) $(OPENROAD_CMD) $(OPENROAD_SCRIPTS_DIR)/cts_post.tcl)
+ 
+ .PHONY: ord-route
++.PHONY: ord-route-global ord-route-detail
++ord-route-global:
++	@$(call _mkstdirs)
++	$(call _run_with_tmp_log,$(LOG_DIR)/5_1_grt.log,LEF_FILES="$(LEF_FILES)" $(TIME_CMD) $(OPENROAD_CMD) $(OPENROAD_SCRIPTS_DIR)/global_route.tcl)
++
++ord-route-detail:
++	@$(call _mkstdirs)
++	$(call _run_with_tmp_log,$(LOG_DIR)/5_2_route.log,LEF_FILES="$(LEF_FILES)" $(TIME_CMD) $(OPENROAD_CMD) $(OPENROAD_SCRIPTS_DIR)/detail_route.tcl)
++
+ ord-route:
+ 	@echo "[ORD] Route"
+ 	@$(call _mkstdirs)
++ifeq ($(CELL_REASSIGN_ALGORITHM),none)
+ 	$(call _run_with_tmp_log,$(LOG_DIR)/5_1_grt.log,LEF_FILES="$(LEF_FILES)" $(TIME_CMD) $(OPENROAD_CMD) $(OPENROAD_SCRIPTS_DIR)/global_route.tcl)
+ 	$(call _run_with_tmp_log,$(LOG_DIR)/5_2_route.log,LEF_FILES="$(LEF_FILES)" $(TIME_CMD) $(OPENROAD_CMD) $(OPENROAD_SCRIPTS_DIR)/detail_route.tcl)
++else ifneq ($(filter v180 V180_taiwei_V001 V180_taiwei_V002 V180_taiwei_V003,$(CELL_REASSIGN_ALGORITHM)),)
++	@mkdir -p "$(dir $(CELL_REASSIGN_OUT))"
++	@CELL_REASSIGN_ENV_OUTPUT="$(CELL_REASSIGN_OUT).environment.json" $(PYTHON_EXE) -B $(FLOW_HOME)/cell_reassignment/common/capture_environment.py
++	$(call _run_with_tmp_log,$(LOG_DIR)/5_cell_reassignment.log,$(CELL_REASSIGN_PYTHON) -B $(FLOW_HOME)/cell_reassignment/$(CELL_REASSIGN_ALGORITHM)/run.py --flow-environment "$(CELL_REASSIGN_OUT).environment.json" --out "$(CELL_REASSIGN_OUT)" --final-n $(CELL_REASSIGN_FINAL_N))
++else
++	@echo "Unsupported CELL_REASSIGN_ALGORITHM=$(CELL_REASSIGN_ALGORITHM); supported: none, v180, V180_taiwei_V001, V180_taiwei_V002, V180_taiwei_V003 (homogeneous nangate45_3D)." >&2; exit 2
++endif
+ 
+ .PHONY: ord-final
+ ord-final:
++ifneq ($(filter v180 V180_taiwei_V001 V180_taiwei_V002 V180_taiwei_V003,$(CELL_REASSIGN_ALGORITHM)),)
++	@$(PYTHON_EXE) -c 'import json,pathlib; p=pathlib.Path("$(RESULTS_DIR)/cell_reassignment_commit.json"); d=json.loads(p.read_text()); print("[ORD] Evaluated V180 handoff already committed:",d["source"])'
++else
+ 	@echo "[ORD] final_report ..."
+ 	@$(call _mkstdirs)
+ 	$(call _run_with_tmp_log,$(LOG_DIR)/6_report.log,LEF_FILES="$(LEF_FILES)" $(TIME_CMD) $(OPENROAD_CMD) $(OPENROAD_SCRIPTS_DIR)/final_report.tcl)
+ 	@echo "[ORD] Extract eval JSON"
+-	@$(PYTHON_EXE) "$(EXTRACT_EVAL_METRICS_PY)" \
++	@$(PYTHON_EXE) -B $(FLOW_HOME)/cell_reassignment/common/stage_process.py --stage final_python_metrics --kind leaf -- $(PYTHON_EXE) "$(EXTRACT_EVAL_METRICS_PY)" \
+ 		--openroad-log-dir "$(LOG_DIR)" \
+ 		--openroad-report-dir "$(REPORTS_DIR)" \
+ 		--openroad-result-dir "$(RESULTS_DIR)" \
+ 		--openroad-output "$(REPORTS_DIR)/openroad_eval.json"
++endif
+ 
+ .PHONY: ord-3d-flow-2dpart
+ ord-3d-flow-2dpart:
+diff --git a/env.sh b/env.sh
+index 19e9dad..55908ef 100644
+--- a/env.sh
++++ b/env.sh
+@@ -11,11 +11,28 @@
+ # ------------------------------------------------------------------------------
+ # Toolchain paths (override in your shell if needed)
+ # ------------------------------------------------------------------------------
+-export FLOW_HOME=$(pwd)
++# Resolve paths from this file instead of the caller's current directory.  This
++# keeps the open-source flow usable both from the repository root and from an
++# experiment directory.
++export FLOW_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ export NUM_CORES="${NUM_CORES:-16}"
+ 
+ # OpenROAD toolchain
+-export ORFS_DIR="${ORFS_DIR:-../ORFS-Research}"
++if [[ -z "${ORFS_DIR:-}" ]]; then
++  ORFS_DIR="${FLOW_HOME}/../ORFS-Research"
++elif [[ "${ORFS_DIR}" != /* ]]; then
++  ORFS_DIR="${FLOW_HOME}/${ORFS_DIR}"
++fi
++export ORFS_DIR="$(cd "${ORFS_DIR}" && pwd)"
++
++# The ORFS dependency bundle supplies CMake/runtime libraries.  Source it when
++# present, then put the system C++ runtime first: this ORFS build uses GCC 12,
++# while an active Conda environment may expose an older libstdc++.
++if [[ -f "${ORFS_DIR}/dependencies/env.sh" ]]; then
++  source "${ORFS_DIR}/dependencies/env.sh"
++fi
++export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu:/lib/x86_64-linux-gnu:${ORFS_DIR}/dependencies/lib:${ORFS_DIR}/dependencies/lib64:${ORFS_DIR}/dependencies/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
++
+ export OPENROAD_EXE="${OPENROAD_EXE:-${ORFS_DIR}/tools/install/OpenROAD/bin/openroad}"
+ export YOSYS_EXE="${YOSYS_EXE:-${ORFS_DIR}/tools/install/yosys/bin/yosys}"
+ export STA_EXE="${STA_EXE:-${ORFS_DIR}/tools/install/OpenROAD/bin/sta}"
+diff --git a/platforms/nangate45_3D/config.mk b/platforms/nangate45_3D/config.mk
+index b7d5929..5278847 100644
+--- a/platforms/nangate45_3D/config.mk
++++ b/platforms/nangate45_3D/config.mk
+@@ -11,7 +11,10 @@ ifneq (,$(filter $(USE_FLOW),openroad OpenROAD))
+   export RCX_RULES         ?= $(PLATFORM_DIR)/NangateOpenCellLibrary.tech.rcx_patterns.rules
+   export SET_RC_TCL  ?= $(PLATFORM_DIR)/setRC.tech21.tcl
+   export MIN_ROUTING_LAYER ?= M2
+-  export MAX_ROUTING_LAYER ?= M2_m
++  # Upper-tier standard-cell pins are on M1_m.  Keep that layer in the
++  # routability/placement layer range; M2_m otherwise causes GRT-0029 during
++  # routability-driven placement.
++  export MAX_ROUTING_LAYER ?= M1_m
+   export MAKE_TRACKS ?= $(PLATFORM_DIR)/make_tracks.tech21.tcl
+ endif
+ export MIN_CLK_ROUTING_LAYER ?= M2
+@@ -110,7 +113,7 @@ export CTS_BUF_CELL ?= BUF_X4_bottom
+ 
+ # -------- Route --------
+ export MIN_ROUTING_LAYER ?= M2
+-export MAX_ROUTING_LAYER ?= M2_m
++export MAX_ROUTING_LAYER ?= M1_m
+ 
+ # OpenROAD specific script (kept for mixed-flow)
+ export FASTROUTE_TCL ?= $(PLATFORM_DIR)/fastroute.tcl
+diff --git a/scripts_openroad/detail_route.tcl b/scripts_openroad/detail_route.tcl
+index b0240a4..530aab6 100644
+--- a/scripts_openroad/detail_route.tcl
++++ b/scripts_openroad/detail_route.tcl
+@@ -7,6 +7,9 @@
+ source $::env(OPENROAD_SCRIPTS_DIR)/load.tcl
+ source $::env(OPENROAD_SCRIPTS_DIR)/util.tcl
+ source $::env(OPENROAD_SCRIPTS_DIR)/handoff_manager.tcl
++source $::env(OPENROAD_SCRIPTS_DIR)/final_util.tcl
++source $::env(OPENROAD_SCRIPTS_DIR)/floorplan_utils.tcl
++source $::env(OPENROAD_SCRIPTS_DIR)/report_metrics.tcl
+ 
+ # Environment directories
+ set LOG_DIR       [_get LOG_DIR]
+@@ -43,6 +46,7 @@ if {![grt::have_routes]} {
+ set_propagated_clock [all_clocks]
+ 
+ set additional_args ""
++source [file join $::env(FLOW_HOME) cell_reassignment common drt_profile.tcl]
+ if {![info exists ::env(OR_K)]} {
+   set ::env(OR_K) 1.0
+ }
+@@ -60,12 +64,282 @@ set arguments [expr {
+ }]
+ puts "Detailed route arguments: $arguments"
+ 
+-set all_args [concat [list \
+-  -output_drc $::env(REPORTS_DIR)/5_route_drc.rpt \
+-  -output_maze $::env(RESULTS_DIR)/maze.log] \
+-  $arguments]
++proc _route_round_drc_count {path} {
++  if {![file exists $path]} {
++    return ""
++  }
++  set count 0
++  set fh [open $path r]
++  while {[gets $fh line] >= 0} {
++    if {[regexp {^violation type:} $line]} {
++      incr count
++    }
++  }
++  close $fh
++  return $count
++}
++
++proc _route_round_hpwl_um {} {
++  set db [ord::get_db]
++  set block [ord::get_db_block]
++  if {$db eq "NULL" || $block eq "NULL"} {
++    return ""
++  }
++  set tech [odb::dbDatabase_getTech $db]
++  if {$tech eq "NULL"} {
++    return ""
++  }
++  set dbu [odb::dbTech_getDbUnitsPerMicron $tech]
++  if {$dbu <= 0} {
++    return ""
++  }
++
++  set total 0.0
++  foreach net [$block getNets] {
++    set x_min 1.0e30
++    set y_min 1.0e30
++    set x_max -1.0e30
++    set y_max -1.0e30
++
++    foreach iterm [$net getITerms] {
++      set box [[$iterm getInst] getBBox]
++      set x_min [expr {min($x_min, double([$box xMin]))}]
++      set y_min [expr {min($y_min, double([$box yMin]))}]
++      set x_max [expr {max($x_max, double([$box xMax]))}]
++      set y_max [expr {max($y_max, double([$box yMax]))}]
++    }
++    foreach bterm [$net getBTerms] {
++      foreach bpin [$bterm getBPins] {
++        set box [$bpin getBBox]
++        set x_min [expr {min($x_min, double([$box xMin]))}]
++        set y_min [expr {min($y_min, double([$box yMin]))}]
++        set x_max [expr {max($x_max, double([$box xMax]))}]
++        set y_max [expr {max($y_max, double([$box yMax]))}]
++      }
++    }
++
++    if {$x_min < 1.0e29 && $y_min < 1.0e29 &&
++        $x_max > -1.0e29 && $y_max > -1.0e29} {
++      set total [expr {$total + $x_max - $x_min + $y_max - $y_min}]
++    }
++  }
++  return [format "%.6f" [expr {$total / double($dbu)}]]
++}
++
++proc _route_round_print_summary {round rounds metric_report wire_report drc_report} {
++  set drc [_route_round_drc_count $drc_report]
++  set hpwl [_route_round_hpwl_um]
++  set wire [_parse_wire_length_from_report $wire_report]
++  set wns [_parse_first_match $metric_report {^wns max (\S+)}]
++  set tns [_parse_first_match $metric_report {^tns max (\S+)}]
++  set power [_parse_total_power_from_finish_report $metric_report]
++  lassign [_collect_openroad_area_metrics] core_area stdcell_area macro_area
++
++  set thermal_proxy "N/A"
++  if {[string is double -strict $power] &&
++      [string is double -strict $core_area] &&
++      double($core_area) > 0.0} {
++    set thermal_proxy [format "%.9g" [expr {double($power) / double($core_area)}]]
++  }
++
++  puts "=== ROUTING ROUND $round/$rounds METRICS ==="
++  puts "PPA: WNS=$wns TNS=$tns TotalPower=$power CoreArea_um2=$core_area StdCellArea_um2=$stdcell_area MacroArea_um2=$macro_area"
++  puts "ROUTING: HPWL_um=$hpwl WireLength_um=$wire DRC_Violations=$drc"
++  puts "THERMAL_PROXY: TotalPower_over_CoreArea=$thermal_proxy (requires external HotSpot harness for absolute temperature)"
++  puts "Reports: metrics=$metric_report wire=$wire_report drc=$drc_report"
++}
++
++proc _route_record_checkpoint {round rounds round_drc round_odb round_def round_v round_sdc round_wire round_metric round_json} {
++  write_db $round_odb
++  write_def $round_def
++  write_verilog $round_v
++  write_sdc -no_timestamp $round_sdc
++
++  set round_tag [format "%02d" $round]
++  set round_when [format "route_round_%s" $round_tag]
++  set metric_stage [format "route_round_%s__{}" $round_tag]
++  utl::set_metrics_stage $metric_stage
++  utl::open_metrics $round_json
++  set metric_status [catch {report_metrics 5 $round_when true false} metric_error]
++  if {$metric_status} {
++    puts "WARN(OR): metrics collection failed in routing round $round: $metric_error"
++  }
++  set wire_status [catch {report_wire_length -detailed_route -summary} wire_error]
++  if {$wire_status} {
++    puts "WARN(OR): detailed wire-length report failed in routing round $round: $wire_error"
++  }
++  set wire_file_status [catch {report_wire_length -net {*} -detailed_route -file $round_wire} wire_file_error]
++  if {$wire_file_status} {
++    puts "WARN(OR): detailed wire-length file failed in routing round $round: $wire_file_error"
++  }
++
++  set hpwl [_route_round_hpwl_um]
++  set drc [_route_round_drc_count $round_drc]
++  lassign [_collect_openroad_area_metrics] core_area stdcell_area macro_area
++  if {[string is double -strict $hpwl]} {
++    utl::metric_float "design__hpwl" $hpwl
++  }
++  if {[string is integer -strict $drc]} {
++    utl::metric_int "route__drc_violations" $drc
++  }
++  if {[string is double -strict $core_area]} {
++    utl::metric_float "design__core__area_um2" $core_area
++  }
++  utl::metric "thermal__model" "power_density_proxy_no_hotspot_harness"
++  utl::close_metrics $round_json
++
++  _route_round_print_summary $round $rounds $round_metric $round_wire $round_drc
++  return $round_drc
++}
++
++proc _route_clear_drc_marker_category {category} {
++  set cleared 0
++
++  # getAllMarkers returns a C++ std::set wrapper in Tcl, rather than a Tcl
++  # list of marker handles.  Use the dbSet returned by getMarkers and walk
++  # child categories explicitly so the handles passed to dbMarker_destroy
++  # are the actual dbMarker objects.
++  set markers {}
++  foreach marker [$category getMarkers] {
++    lappend markers $marker
++  }
++  foreach marker $markers {
++    odb::dbMarker_destroy $marker
++    incr cleared
++  }
++
++  set children {}
++  foreach child [$category getMarkerCategories] {
++    lappend children $child
++  }
++  foreach child $children {
++    incr cleared [_route_clear_drc_marker_category $child]
++  }
++  return $cleared
++}
++
++proc _route_clear_drc_markers {} {
++  set block [ord::get_db_block]
++  set cleared 0
++  foreach category [$block getMarkerCategories] {
++    incr cleared [_route_clear_drc_marker_category $category]
++  }
++  return $cleared
++}
++
++if {![info exists ::env(ROUTING_ROUNDS)] || $::env(ROUTING_ROUNDS) eq ""} {
++  set routing_rounds 1
++} else {
++  set routing_rounds $::env(ROUTING_ROUNDS)
++}
++if {![string is integer -strict $routing_rounds] || $routing_rounds < 1} {
++  error "ROUTING_ROUNDS must be a positive integer, got '$routing_rounds'"
++}
++
++set last_drc_report ""
++set all_args {}
++set continuous_routing [expr {$routing_rounds > 1}]
++if {[env_var_equals ROUTING_CONTINUOUS 1]} {
++  set continuous_routing 1
++}
++set reset_routes_each_round 0
++if {[env_var_equals ROUTING_ROUND_RESET_ROUTES 1]} {
++  set reset_routes_each_round 1
++}
++if {$continuous_routing} {
++  # Keep one TritonRoute/FlexDR object alive.  -droute_end_iter 5 selects
++  # native DR iterations 0..5; the Tcl loop only checkpoints those iterations
++  # after each native step and never clears signal routes or router state.
++  set continuous_drc [file join $REPORTS_DIR "5_route_drc.continuous.rpt"]
++  set continuous_maze [file join $RESULTS_DIR "maze.continuous.log"]
++  set all_args [concat [list \
++    -output_drc $continuous_drc \
++    -output_maze $continuous_maze] \
++    $arguments {-single_step_dr}]
++  puts "Starting continuous detailed routing: $routing_rounds checkpoints"
++  puts "Continuous detailed route arguments: $all_args"
++  log_cmd detailed_route {*}$all_args
++
++  for {set round 1} {$round <= $routing_rounds} {incr round} {
++    set round_tag [format "%02d" $round]
++    set round_drc [file join $REPORTS_DIR "5_route_drc.round_${round_tag}.rpt"]
++    set round_odb [file join $RESULTS_DIR "5_route.round_${round_tag}.odb"]
++    set round_def [file join $RESULTS_DIR "5_route.round_${round_tag}.def"]
++    set round_v [file join $RESULTS_DIR "5_route.round_${round_tag}.v"]
++    set round_sdc [file join $RESULTS_DIR "5_route.round_${round_tag}.sdc"]
++    set round_wire [file join $REPORTS_DIR "5_route_wire_length.round_${round_tag}.rpt"]
++    set round_when [format "route_round_%s" $round_tag]
++    set round_metric [file join $REPORTS_DIR "5_${round_when}.rpt"]
++    set round_json [file join $REPORTS_DIR "5_${round_when}.json"]
++
++    set step_status [catch {set stepped [drt::detailed_route_step_iteration]} step_error]
++    if {$step_status} {
++      error "continuous detailed-route step $round failed: $step_error"
++    }
++    if {!$stepped} {
++      puts "Detailed routing stopped before checkpoint $round/$routing_rounds (no more native iterations or no remaining DRC markers)"
++      break
++    }
++
++    # FlexDR owns the in-memory route; publish this checkpoint to ODB before
++    # collecting timing, power, area, HPWL and wire-length metrics.
++    drt::detailed_route_update_db
++    drt::detailed_route_write_drc $round_drc
++    set last_drc_report [_route_record_checkpoint \
++      $round $routing_rounds $round_drc $round_odb $round_def $round_v \
++      $round_sdc $round_wire $round_metric $round_json]
++  }
++  drt::step_end
++} else {
++  for {set round 1} {$round <= $routing_rounds} {incr round} {
++    set round_tag [format "%02d" $round]
++    set round_drc [file join $REPORTS_DIR "5_route_drc.round_${round_tag}.rpt"]
++    set round_maze [file join $RESULTS_DIR "maze.round_${round_tag}.log"]
++    set round_odb [file join $RESULTS_DIR "5_route.round_${round_tag}.odb"]
++    set round_def [file join $RESULTS_DIR "5_route.round_${round_tag}.def"]
++    set round_v [file join $RESULTS_DIR "5_route.round_${round_tag}.v"]
++    set round_sdc [file join $RESULTS_DIR "5_route.round_${round_tag}.sdc"]
++    set round_wire [file join $REPORTS_DIR "5_route_wire_length.round_${round_tag}.rpt"]
++    set round_when [format "route_round_%s" $round_tag]
++    set round_metric [file join $REPORTS_DIR "5_${round_when}.rpt"]
++    set round_json [file join $REPORTS_DIR "5_${round_when}.json"]
++
++    set all_args [concat [list \
++      -output_drc $round_drc \
++      -output_maze $round_maze] \
++      $arguments]
++    if {$round > 1 && [env_var_equals ROUTING_ROUND_CLEAN_PATCHES 1]} {
++      lappend all_args -clean_patches
++    }
++
++    if {$round > 1 && $reset_routes_each_round} {
++      # Independent reroute mode is retained only for an explicit one-step
++      # experiment.  Multi-round production runs use the continuous branch.
++      set cleared_markers [_route_clear_drc_markers]
++      odb::destroy_routes
++      drt::detailed_route_clear_design
++      puts "Reset signal routes, cleared $cleared_markers DRC markers, and reset TritonRoute state before detailed routing round $round/$routing_rounds"
++    }
+ 
+-log_cmd detailed_route {*}$all_args
++    puts "Starting detailed routing round $round/$routing_rounds"
++    log_cmd detailed_route {*}$all_args
++    set last_drc_report [_route_record_checkpoint \
++      $round $routing_rounds $round_drc $round_odb $round_def $round_v \
++      $round_sdc $round_wire $round_metric $round_json]
++  }
++}
++
++if {$last_drc_report ne ""} {
++  file copy -force $last_drc_report [file join $REPORTS_DIR "5_route_drc.rpt"]
++}
++
++set post_route_args $all_args
++if {$continuous_routing} {
++  set single_step_index [lsearch -exact $post_route_args -single_step_dr]
++  if {$single_step_index >= 0} {
++    set post_route_args [lreplace $post_route_args $single_step_index $single_step_index]
++  }
++}
+ 
+ if {
+   ![env_var_equals SKIP_ANTENNA_REPAIR_POST_DRT 1] &&
+@@ -73,11 +347,11 @@ if {
+ } {
+   set repair_antennas_iters 1
+   if {[repair_antennas]} {
+-    detailed_route {*}$all_args
++    detailed_route {*}$post_route_args
+   }
+   while {[check_antennas] && $repair_antennas_iters < $::env(MAX_REPAIR_ANTENNAS_ITER_DRT)} {
+     repair_antennas
+-    detailed_route {*}$all_args
++    detailed_route {*}$post_route_args
+     incr repair_antennas_iters
+   }
+ } else {
+diff --git a/scripts_openroad/final_report.tcl b/scripts_openroad/final_report.tcl
+index cdf14d8..eae129a 100644
+--- a/scripts_openroad/final_report.tcl
++++ b/scripts_openroad/final_report.tcl
+@@ -103,6 +103,11 @@ report_wire_length -net {*} -detailed_route -file $wire_report
+ _write_openroad_final_summary $SUMMARY_OUT $finish_report $wire_report $final_cross_tier_stats $drc_report
+ puts "Final summary written to $SUMMARY_OUT"
+ 
++if {[_get CELL_REASSIGN_EXPORT_METRICS "0"] eq "1"} {
++  set ::env(OUTPUT_DIR) [file join $REPORTS_DIR cell_reassignment final]
++  source [file join $::env(FLOW_HOME) cell_reassignment common export_metrics.tcl]
++}
++
+ set display_ok [expr {[info exists ::env(DISPLAY)] && $::env(DISPLAY) ne ""}]
+ if {$display_ok} {
+   if {[catch {source $::env(OPENROAD_SCRIPTS_DIR)/save_images.tcl} err]} {
+diff --git a/scripts_openroad/global_route.tcl b/scripts_openroad/global_route.tcl
+index c2dc78a..3d3ba3b 100644
+--- a/scripts_openroad/global_route.tcl
++++ b/scripts_openroad/global_route.tcl
+@@ -102,4 +102,9 @@ proc global_route_helper {} {
+ 
+ global_route_helper
+ 
++if {[_get CELL_REASSIGN_EXPORT_METRICS "0"] eq "1"} {
++  set ::env(OUTPUT_DIR) [file join $REPORTS_DIR cell_reassignment grt]
++  source [file join $::env(FLOW_HOME) cell_reassignment common export_metrics.tcl]
++}
++
+ exit
+diff --git a/scripts_openroad/load.tcl b/scripts_openroad/load.tcl
+index f71b06c..b5c35bc 100644
+--- a/scripts_openroad/load.tcl
++++ b/scripts_openroad/load.tcl
+@@ -70,3 +70,8 @@ proc _get {name {def ""}} {
+   if {[info exists ::env($name)] && $::env($name) ne ""} { return $::env($name) }
+   return $def
+ }
++
++if {![info exists ::tw_observe_loaded]} {
++  set ::tw_observe_loaded 1
++  source [file join $::env(FLOW_HOME) cell_reassignment common observe.tcl]
++}

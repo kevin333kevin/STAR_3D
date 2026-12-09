@@ -1,0 +1,28 @@
+VERSION 5.8 ;
+DIVIDERCHAR "/" ;
+BUSBITCHARS "[]" ;
+DESIGN lol_setup_waiver ;
+UNITS DISTANCE MICRONS 1000 ;
+DIEAREA ( 0 0 ) ( 12000 6000 ) ;
+ROW bottom1 core_bottom 0 1000 N DO 12 BY 1 STEP 1000 0 ;
+ROW bottom2 core_bottom 0 2000 N DO 12 BY 1 STEP 1000 0 ;
+ROW upper1 core_upper 0 1000 N DO 12 BY 1 STEP 1000 0 ;
+ROW upper2 core_upper 0 2000 N DO 12 BY 1 STEP 1000 0 ;
+COMPONENTS 3 ;
+  - source BUF_X1_bottom + PLACED ( 1000 1000 ) N ;
+  - mover BUF_X1_bottom + PLACED ( 4000 1000 ) N ;
+  - sink BUF_X1_bottom + PLACED ( 7000 1000 ) N ;
+END COMPONENTS
+PINS 2 ;
+  - input + NET in_BOT + DIRECTION INPUT + USE SIGNAL
+    + LAYER metal1 ( 0 0 ) ( 100 100 ) + FIXED ( 0 1000 ) N ;
+  - output + NET out_BOT + DIRECTION OUTPUT + USE SIGNAL
+    + LAYER metal1 ( 0 0 ) ( 100 100 ) + FIXED ( 11000 1000 ) N ;
+END PINS
+NETS 4 ;
+  - in_BOT ( PIN input ) ( source A ) ;
+  - middle1_BOT ( source Y ) ( mover A ) ;
+  - middle2_BOT ( mover Y ) ( sink A ) ;
+  - out_BOT ( sink Y ) ( PIN output ) ;
+END NETS
+END DESIGN

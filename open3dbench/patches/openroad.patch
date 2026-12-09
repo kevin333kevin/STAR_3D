@@ -1,0 +1,1686 @@
+diff --git a/src/dpl/CMakeLists.txt b/src/dpl/CMakeLists.txt
+index fd915eb21..b99f27aea 100644
+--- a/src/dpl/CMakeLists.txt
++++ b/src/dpl/CMakeLists.txt
+@@ -51,11 +51,14 @@ add_library(dpl_lib
+   src/FillerPlacement.cpp
+   src/DecapPlacement.cpp
+   src/OptMirror.cpp
++  src/LolRefiner.cpp
++  src/LolRefinerTestSupport.cpp
+ )
+ 
+ target_link_libraries(dpl_lib
+   PUBLIC
+     odb
++    dbSta_lib
+     OpenSTA
+   PRIVATE
+     utl_lib
+diff --git a/src/dpl/include/dpl/Opendp.h b/src/dpl/include/dpl/Opendp.h
+index fb636d96c..575f197de 100644
+--- a/src/dpl/include/dpl/Opendp.h
++++ b/src/dpl/include/dpl/Opendp.h
+@@ -51,6 +51,7 @@
+ #include <utility>  // pair
+ #include <vector>
+ 
++#include "dpl/LolRefiner.h"
+ #include "odb/db.h"
+ 
+ namespace utl {
+@@ -129,7 +130,7 @@ class Opendp
+   void legalCellPos(dbInst* db_inst);  // call from rsz
+   void initMacrosAndGrid();            // call from rsz
+ 
+-  void init(dbDatabase* db, Logger* logger);
++  void init(dbDatabase* db, Logger* logger, sta::dbSta* sta = nullptr);
+   // legalize/report
+   // max_displacment is in sites. use zero for defaults.
+   void detailedPlacement(int max_displacement_x,
+@@ -153,6 +154,14 @@ class Opendp
+   void checkPlacement(bool verbose,
+                       bool disallow_one_site_gaps = false,
+                       const string& report_file_name = "");
++  void detailedPlacement3d(const LolRefinerOptions& options,
++                           const string& report_file_name,
++                           const string& reject_file_name,
++                           bool dry_run,
++                           const std::function<void()>& refresh_placement_rc
++                           = {});
++  void checkPlacement3d(const string& report_file_name,
++                        double hbt_spacing_um = 1.0);
+   void fillerPlacement(dbMasterSeq* filler_masters, const char* prefix);
+   void removeFillers();
+   void optimizeMirroring();
+@@ -341,6 +350,7 @@ class Opendp
+ 
+   Logger* logger_ = nullptr;
+   dbDatabase* db_ = nullptr;
++  sta::dbSta* sta_ = nullptr;
+   dbBlock* block_ = nullptr;
+   std::shared_ptr<Padding> padding_;
+ 
+diff --git a/src/dpl/src/MakeOpendp.cpp b/src/dpl/src/MakeOpendp.cpp
+index bf70805ef..4b44484cc 100644
+--- a/src/dpl/src/MakeOpendp.cpp
++++ b/src/dpl/src/MakeOpendp.cpp
+@@ -68,7 +68,9 @@ void initOpendp(OpenRoad* openroad)
+   Dpl_Init(tcl_interp);
+   // Eval encoded sta TCL sources.
+   sta::evalTclInit(tcl_interp, sta::dpl_tcl_inits);
+-  openroad->getOpendp()->init(openroad->getDb(), openroad->getLogger());
++  openroad->getOpendp()->init(openroad->getDb(),
++                              openroad->getLogger(),
++                              openroad->getSta());
+ }
+ 
+ }  // namespace ord
+diff --git a/src/dpl/src/Opendp-py.i b/src/dpl/src/Opendp-py.i
+index ced5eb3ce..ee84c881c 100644
+--- a/src/dpl/src/Opendp-py.i
++++ b/src/dpl/src/Opendp-py.i
+@@ -52,4 +52,9 @@ using namespace odb;
+ %import "odb.i"
+ %import "odb/dbTypes.h"
+ 
++// The 3-D refiner entry point is exposed through the Tcl wrapper.  SWIG's
++// Python parser does not preserve the dpl namespace for this C++-only
++// overload, so do not generate a broken Python trampoline for it.
++%ignore dpl::Opendp::detailedPlacement3d;
++
+ %include "dpl/Opendp.h"
+diff --git a/src/dpl/src/Opendp.cpp b/src/dpl/src/Opendp.cpp
+index 02fb45b40..0d935b86d 100644
+--- a/src/dpl/src/Opendp.cpp
++++ b/src/dpl/src/Opendp.cpp
+@@ -51,6 +51,7 @@
+ #include "Grid.h"
+ #include "Objects.h"
+ #include "Padding.h"
++#include "dpl/LolRefiner.h"
+ #include "dpl/OptMirror.h"
+ #include "odb/util.h"
+ #include "utl/Logger.h"
+@@ -84,15 +85,38 @@ Opendp::Opendp()
+ 
+ Opendp::~Opendp() = default;
+ 
+-void Opendp::init(dbDatabase* db, Logger* logger)
++void Opendp::init(dbDatabase* db, Logger* logger, sta::dbSta* sta)
+ {
+   db_ = db;
+   logger_ = logger;
++  sta_ = sta;
+   padding_ = std::make_shared<Padding>();
+   grid_ = std::make_unique<Grid>();
+   grid_->init(logger);
+ }
+ 
++void Opendp::detailedPlacement3d(
++    const LolRefinerOptions& options,
++    const string& report_file_name,
++    const string& reject_file_name,
++    const bool dry_run,
++    const std::function<void()>& refresh_placement_rc)
++{
++  LolRefiner refiner(db_, sta_, logger_);
++  refiner.refine(options,
++                 report_file_name,
++                 reject_file_name,
++                 dry_run,
++                 refresh_placement_rc);
++}
++
++void Opendp::checkPlacement3d(const string& report_file_name,
++                             const double hbt_spacing_um)
++{
++  LolRefiner refiner(db_, sta_, logger_);
++  refiner.checkPlacement3d(report_file_name, hbt_spacing_um);
++}
++
+ void Opendp::setPaddingGlobal(const int left, const int right)
+ {
+   padding_->setPaddingGlobal(GridX{left}, GridX{right});
+diff --git a/src/dpl/src/Opendp.i b/src/dpl/src/Opendp.i
+index 6df356a02..f3097340a 100644
+--- a/src/dpl/src/Opendp.i
++++ b/src/dpl/src/Opendp.i
+@@ -39,6 +39,7 @@
+ #include "DplObserver.h"
+ #include "dpl/Opendp.h"
+ #include "utl/Logger.h"
++#include <stdexcept>
+ 
+ 
+ 
+@@ -117,6 +118,142 @@ check_placement_cmd(bool verbose, bool disallow_one_site_gaps, const char* repor
+   opendp->checkPlacement(verbose, disallow_one_site_gaps, std::string(report_file_name));
+ }
+ 
++void
++detailed_placement_3d_cmd(const char* mode,
++                          const char* bottom_suffix,
++                          const char* upper_suffix,
++                          const char* hbt_masters,
++                          int critical_paths,
++                          int max_cluster_size,
++                          double batch_migration_percent,
++                          double max_total_migration_percent,
++                          double max_displacement_um,
++                          int thermal_grid_x,
++                          int thermal_grid_y,
++                          const char* weights,
++                          double path_tns_coverage,
++                          int path_cap,
++                          double wns_band_ns,
++                          int max_segment_size,
++                          int sta_verify_topk,
++                          int candidate_rank_offset,
++                          const char* forced_cells,
++                          const char* forced_reciprocal_cells,
++                          const char* route_probe,
++                          int route_probe_topk,
++                          bool allow_data_registers,
++                          const char* timing_priority,
++                          const char* report_file_name,
++                          const char* reject_file_name,
++                          bool dry_run,
++                          bool allow_preexisting_violations,
++                          bool allow_route_feedback_sta_waiver,
++                          double hbt_spacing_um = 1.0)
++{
++  int hbt_count = 0;
++  Tcl_Obj* hbt_obj = Tcl_NewStringObj(hbt_masters, -1);
++  Tcl_IncrRefCount(hbt_obj);
++  Tcl_Obj** hbt_values = nullptr;
++  if (Tcl_ListObjGetElements(ord::OpenRoad::openRoad()->tclInterp(),
++                             hbt_obj,
++                             &hbt_count,
++                             &hbt_values) != TCL_OK || hbt_count != 2) {
++    Tcl_DecrRefCount(hbt_obj);
++    throw std::runtime_error("-hbt_masters must contain exactly two masters");
++  }
++  dpl::LolRefinerOptions options;
++  options.mode = mode;
++  options.bottom_suffix = bottom_suffix;
++  options.upper_suffix = upper_suffix;
++  options.hbt_bottom_master = Tcl_GetString(hbt_values[0]);
++  options.hbt_upper_master = Tcl_GetString(hbt_values[1]);
++  options.hbt_spacing_um = hbt_spacing_um;
++  options.critical_paths = critical_paths;
++  options.max_cluster_size = max_cluster_size;
++  options.batch_migration_percent = batch_migration_percent;
++  options.max_total_migration_percent = max_total_migration_percent;
++  options.max_displacement_um = max_displacement_um;
++  options.thermal_grid_x = thermal_grid_x;
++  options.thermal_grid_y = thermal_grid_y;
++  options.weight_spec = weights;
++  options.path_tns_coverage = path_tns_coverage;
++  options.path_cap = path_cap;
++  options.wns_band_ns = wns_band_ns;
++  options.max_segment_size = max_segment_size;
++  options.sta_verify_topk = sta_verify_topk;
++  options.candidate_rank_offset = candidate_rank_offset;
++  Tcl_Obj* forced_obj = Tcl_NewStringObj(forced_cells, -1);
++  Tcl_IncrRefCount(forced_obj);
++  int forced_count = 0;
++  Tcl_Obj** forced_values = nullptr;
++  if (Tcl_ListObjGetElements(ord::OpenRoad::openRoad()->tclInterp(),
++                             forced_obj,
++                             &forced_count,
++                             &forced_values)
++      != TCL_OK) {
++    Tcl_DecrRefCount(forced_obj);
++    Tcl_DecrRefCount(hbt_obj);
++    throw std::runtime_error("-forced_cells must be a Tcl list");
++  }
++  for (int index = 0; index < forced_count; index++) {
++    options.forced_cells.emplace_back(Tcl_GetString(forced_values[index]));
++  }
++  Tcl_DecrRefCount(forced_obj);
++  Tcl_Obj* reciprocal_obj = Tcl_NewStringObj(forced_reciprocal_cells, -1);
++  Tcl_IncrRefCount(reciprocal_obj);
++  int reciprocal_count = 0;
++  Tcl_Obj** reciprocal_values = nullptr;
++  if (Tcl_ListObjGetElements(ord::OpenRoad::openRoad()->tclInterp(),
++                             reciprocal_obj,
++                             &reciprocal_count,
++                             &reciprocal_values)
++      != TCL_OK) {
++    Tcl_DecrRefCount(reciprocal_obj);
++    Tcl_DecrRefCount(hbt_obj);
++    throw std::runtime_error(
++        "-forced_reciprocal_cells must be a Tcl list");
++  }
++  for (int index = 0; index < reciprocal_count; index++) {
++    options.forced_reciprocal_cells.emplace_back(
++        Tcl_GetString(reciprocal_values[index]));
++  }
++  Tcl_DecrRefCount(reciprocal_obj);
++  options.route_probe = route_probe;
++  options.route_probe_topk = route_probe_topk;
++  options.allow_data_registers = allow_data_registers;
++  options.timing_priority = timing_priority;
++  options.allow_preexisting_violations = allow_preexisting_violations;
++  options.allow_route_feedback_sta_waiver
++      = allow_route_feedback_sta_waiver;
++  Tcl_DecrRefCount(hbt_obj);
++
++  dpl::Opendp* opendp = ord::OpenRoad::openRoad()->getOpendp();
++  Tcl_Interp* interp = ord::OpenRoad::openRoad()->tclInterp();
++  const auto refresh_placement_rc = [interp]() {
++    if (Tcl_EvalEx(interp,
++                   "estimate_parasitics -placement",
++                   -1,
++                   TCL_EVAL_GLOBAL)
++        != TCL_OK) {
++      throw std::runtime_error(
++          std::string("placement-RC refresh failed: ")
++          + Tcl_GetStringResult(interp));
++    }
++  };
++  opendp->detailedPlacement3d(options,
++                               std::string(report_file_name),
++                               std::string(reject_file_name),
++                               dry_run,
++                               refresh_placement_rc);
++}
++
++void
++check_placement_3d_cmd(const char* report_file_name, double hbt_spacing_um = 1.0)
++{
++  dpl::Opendp* opendp = ord::OpenRoad::openRoad()->getOpendp();
++  opendp->checkPlacement3d(std::string(report_file_name), hbt_spacing_um);
++}
++
+ 
+ void
+ set_padding_global(int left,
+diff --git a/src/dpl/src/Opendp.tcl b/src/dpl/src/Opendp.tcl
+index f855ed32b..99826e711 100644
+--- a/src/dpl/src/Opendp.tcl
++++ b/src/dpl/src/Opendp.tcl
+@@ -81,6 +81,187 @@ proc detailed_placement { args } {
+   }
+ }
+ 
++sta::define_cmd_args "detailed_placement_3d" { \
++    [-mode legacy|star3d] \
++    -bottom_suffix suffix \
++    -upper_suffix suffix \
++    -hbt_masters {bottom_master upper_master} \
++    [-hbt_spacing microns] \
++    -critical_paths count \
++    -max_cluster_size count \
++    -batch_migration_percent percent \
++    -max_total_migration_percent percent \
++    -max_displacement microns \
++    -thermal_grid {x y} \
++    -weights weights \
++    [-path_tns_coverage fraction] [-path_cap count] [-wns_band ns] \
++    [-max_segment_size count] [-sta_verify_topk count] \
++    [-candidate_rank_offset count] \
++    [-forced_cells cells] \
++    [-forced_reciprocal_cells cells] \
++    [-allow_route_feedback_sta_waiver] \
++    [-route_probe none|topk] [-route_probe_topk count] \
++    [-allow_data_registers] [-timing_priority wns_then_tns] \
++    -report_file file \
++    [-reject_file file] [-dry_run] [-allow_preexisting_violations]}
++
++proc detailed_placement_3d { args } {
++  sta::parse_key_args "detailed_placement_3d" args \
++    keys {-mode -bottom_suffix -upper_suffix -hbt_masters -hbt_spacing -critical_paths \
++          -max_cluster_size -batch_migration_percent \
++          -max_total_migration_percent -max_displacement -thermal_grid \
++          -weights -path_tns_coverage -path_cap -wns_band \
++          -max_segment_size -sta_verify_topk -candidate_rank_offset \
++          -forced_cells -forced_reciprocal_cells -route_probe \
++          -route_probe_topk -timing_priority -report_file -reject_file} \
++    flags {-dry_run -allow_data_registers -allow_preexisting_violations \
++           -allow_route_feedback_sta_waiver}
++  sta::check_argc_eq0 "detailed_placement_3d" $args
++  foreach required {-bottom_suffix -upper_suffix -hbt_masters -critical_paths \
++                    -max_cluster_size -batch_migration_percent \
++                    -max_total_migration_percent -max_displacement \
++                    -thermal_grid -weights -report_file} {
++    if {![info exists keys($required)]} {
++      utl::error DPL 120 "missing required argument $required"
++    }
++  }
++  if {[llength $keys(-hbt_masters)] != 2} {
++    utl::error DPL 121 "-hbt_masters requires {bottom_master upper_master}"
++  }
++  set hbt_spacing 1.0
++  if {[info exists keys(-hbt_spacing)]} { set hbt_spacing $keys(-hbt_spacing) }
++  sta::check_float "-hbt_spacing" $hbt_spacing
++  if {!($hbt_spacing >= 0.0 && $hbt_spacing < Inf)} {
++    utl::error DPL 128 "-hbt_spacing must be finite and non-negative (microns)"
++  }
++  set mode "legacy"
++  if {[info exists keys(-mode)]} {
++    set mode $keys(-mode)
++  }
++  if {$mode ne "legacy" && $mode ne "star3d"} {
++    utl::error DPL 125 "-mode must be legacy or star3d"
++  }
++  sta::check_cardinal "-critical_paths" $keys(-critical_paths)
++  sta::check_cardinal "-max_cluster_size" $keys(-max_cluster_size)
++  sta::check_positive_float "-batch_migration_percent" \
++    $keys(-batch_migration_percent)
++  # Zero is an intentional, strict no-op mode used by the regression test.
++  sta::check_float "-max_total_migration_percent" \
++    $keys(-max_total_migration_percent)
++  if {$keys(-max_total_migration_percent) < 0.0} {
++    utl::error DPL 124 "-max_total_migration_percent must be non-negative"
++  }
++  sta::check_positive_float "-max_displacement" $keys(-max_displacement)
++  if {[llength $keys(-thermal_grid)] != 2} {
++    utl::error DPL 122 "-thermal_grid requires {x y}"
++  }
++  lassign $keys(-thermal_grid) thermal_grid_x thermal_grid_y
++  sta::check_cardinal "-thermal_grid x" $thermal_grid_x
++  sta::check_cardinal "-thermal_grid y" $thermal_grid_y
++  set path_tns_coverage 0.95
++  if {[info exists keys(-path_tns_coverage)]} {
++    set path_tns_coverage $keys(-path_tns_coverage)
++  }
++  sta::check_float "-path_tns_coverage" $path_tns_coverage
++  if {$path_tns_coverage < 0.0 || $path_tns_coverage > 1.0} {
++    utl::error DPL 126 "-path_tns_coverage must be in [0,1]"
++  }
++  set path_cap 2000
++  if {[info exists keys(-path_cap)]} { set path_cap $keys(-path_cap) }
++  sta::check_cardinal "-path_cap" $path_cap
++  set wns_band 0.05
++  if {[info exists keys(-wns_band)]} { set wns_band $keys(-wns_band) }
++  sta::check_positive_float "-wns_band" $wns_band
++  set max_segment_size $keys(-max_cluster_size)
++  if {[info exists keys(-max_segment_size)]} {
++    set max_segment_size $keys(-max_segment_size)
++  }
++  sta::check_cardinal "-max_segment_size" $max_segment_size
++  set sta_verify_topk 64
++  if {[info exists keys(-sta_verify_topk)]} {
++    set sta_verify_topk $keys(-sta_verify_topk)
++  }
++  sta::check_cardinal "-sta_verify_topk" $sta_verify_topk
++  set candidate_rank_offset 0
++  if {[info exists keys(-candidate_rank_offset)]} {
++    set candidate_rank_offset $keys(-candidate_rank_offset)
++  }
++  sta::check_positive_integer "-candidate_rank_offset" $candidate_rank_offset
++  set forced_cells {}
++  if {[info exists keys(-forced_cells)]} {
++    set forced_cells $keys(-forced_cells)
++  }
++  set forced_reciprocal_cells {}
++  if {[info exists keys(-forced_reciprocal_cells)]} {
++    set forced_reciprocal_cells $keys(-forced_reciprocal_cells)
++  }
++  set route_probe "none"
++  if {[info exists keys(-route_probe)]} { set route_probe $keys(-route_probe) }
++  if {$route_probe ne "none" && $route_probe ne "topk"} {
++    utl::error DPL 127 "-route_probe must be none or topk"
++  }
++  set route_probe_topk 8
++  if {[info exists keys(-route_probe_topk)]} {
++    set route_probe_topk $keys(-route_probe_topk)
++  }
++  sta::check_cardinal "-route_probe_topk" $route_probe_topk
++  set timing_priority "wns_then_tns"
++  if {[info exists keys(-timing_priority)]} {
++    set timing_priority $keys(-timing_priority)
++  }
++  set reject_file ""
++  if {[info exists keys(-reject_file)]} {
++    set reject_file $keys(-reject_file)
++  }
++  dpl::detailed_placement_3d_cmd \
++    $mode \
++    $keys(-bottom_suffix) \
++    $keys(-upper_suffix) \
++    $keys(-hbt_masters) \
++    $keys(-critical_paths) \
++    $keys(-max_cluster_size) \
++    $keys(-batch_migration_percent) \
++    $keys(-max_total_migration_percent) \
++    $keys(-max_displacement) \
++    $thermal_grid_x $thermal_grid_y \
++    $keys(-weights) \
++    $path_tns_coverage \
++    $path_cap \
++    $wns_band \
++    $max_segment_size \
++    $sta_verify_topk \
++    $candidate_rank_offset \
++    $forced_cells \
++    $forced_reciprocal_cells \
++    $route_probe \
++    $route_probe_topk \
++    [info exists flags(-allow_data_registers)] \
++    $timing_priority \
++    $keys(-report_file) \
++    $reject_file \
++    [info exists flags(-dry_run)] \
++    [info exists flags(-allow_preexisting_violations)] \
++    [info exists flags(-allow_route_feedback_sta_waiver)] \
++    $hbt_spacing
++}
++
++sta::define_cmd_args "check_placement_3d" { -report_file file [-hbt_spacing microns] }
++
++proc check_placement_3d { args } {
++  sta::parse_key_args "check_placement_3d" args keys {-report_file -hbt_spacing} flags {}
++  sta::check_argc_eq0 "check_placement_3d" $args
++  if {![info exists keys(-report_file)]} {
++    utl::error DPL 123 "missing required argument -report_file"
++  }
++  set hbt_spacing 1.0
++  if {[info exists keys(-hbt_spacing)]} { set hbt_spacing $keys(-hbt_spacing) }
++  sta::check_float "-hbt_spacing" $hbt_spacing
++  if {!($hbt_spacing >= 0.0 && $hbt_spacing < Inf)} {
++    utl::error DPL 129 "-hbt_spacing must be finite and non-negative (microns)"
++  }
++  dpl::check_placement_3d_cmd $keys(-report_file) $hbt_spacing
++}
++
+ sta::define_cmd_args "set_placement_padding" { -global|-masters masters|-instances insts\
+                                                  [-right site_count]\
+                                                  [-left site_count] \
+diff --git a/src/dpl/test/CMakeLists.txt b/src/dpl/test/CMakeLists.txt
+index e17d06314..991328d58 100644
+--- a/src/dpl/test/CMakeLists.txt
++++ b/src/dpl/test/CMakeLists.txt
+@@ -89,3 +89,29 @@ gtest_discover_tests(dpl_test
+ 
+ add_dependencies(build_and_test dpl_test)
+ 
++# Pure production geometry tests can also be compiled independently of the
++# full OpenROAD/STA libraries for a fast TerminalSpacing regression.
++add_executable(lol_hbt_geometry_test
++    lol_hbt_geometry_test.cc
++    ../src/LolRefinerTestSupport.cpp
++)
++target_include_directories(lol_hbt_geometry_test PRIVATE ../include)
++add_test(NAME LolHbtGeometry COMMAND lol_hbt_geometry_test)
++find_program(LOL_HBT_TCLSH NAMES tclsh tclsh8.6)
++if(LOL_HBT_TCLSH)
++  add_test(NAME LolHbtOptions
++      COMMAND ${LOL_HBT_TCLSH} ${CMAKE_CURRENT_SOURCE_DIR}/lol_hbt_options_test.tcl)
++endif()
++add_test(NAME LolHbtChecker
++    COMMAND ${CMAKE_COMMAND} -E env
++        LOL_HBT_TEST_OUTPUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/lol_hbt_checker_results
++        $<TARGET_FILE:openroad> -exit
++        ${CMAKE_CURRENT_SOURCE_DIR}/lol_hbt_checker_test.tcl)
++set_tests_properties(LolHbtChecker PROPERTIES
++    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
++add_dependencies(build_and_test lol_hbt_geometry_test)
++
++add_executable(lol_hbt_protection_test lol_hbt_protection_test.cc)
++target_link_libraries(lol_hbt_protection_test PRIVATE odb utl_lib)
++add_test(NAME LolHbtProtection COMMAND lol_hbt_protection_test)
++add_dependencies(build_and_test lol_hbt_protection_test)
+diff --git a/src/dpl/test/dpl_test.cc b/src/dpl/test/dpl_test.cc
+index 4ec34ce93..8efec3576 100644
+--- a/src/dpl/test/dpl_test.cc
++++ b/src/dpl/test/dpl_test.cc
+@@ -2,6 +2,7 @@
+ 
+ #include <memory>
+ 
++#include "dpl/LolRefinerTestSupport.h"
+ #include "dpl/Opendp.h"
+ #include "gtest/gtest.h"
+ #include "odb/db.h"
+@@ -44,3 +45,55 @@ class OpendpTest : public ::testing::Test
+ };
+ 
+ }  // namespace dpl
++
++namespace dpl {
++
++TEST(LolRefinerPolicyTest, ExcludesUnsafeMasterClasses)
++{
++  EXPECT_TRUE(lol::isExcludedMasterName("DFF_X1_upper"));
++  EXPECT_TRUE(lol::isExcludedMasterName("HBT_BOTIN"));
++  EXPECT_TRUE(lol::isExcludedMasterName("scan_mux"));
++  EXPECT_FALSE(lol::isExcludedMasterName("MUX2_X1_upper"));
++  EXPECT_TRUE(lol::isMovableDataRegisterMasterName("DFFR_X2_bottom"));
++  EXPECT_TRUE(lol::isMovableDataRegisterMasterName("DFF_X1_upper"));
++  EXPECT_FALSE(lol::isMovableDataRegisterMasterName("SDFF_X1_upper"));
++  EXPECT_FALSE(lol::isMovableDataRegisterMasterName("scan_DFF_X1_upper"));
++  EXPECT_FALSE(lol::isMovableDataRegisterMasterName("LATCH_X1_upper"));
++}
++
++TEST(LolRefinerPolicyTest, EnforcesMigrationAndHbtLimits)
++{
++  EXPECT_EQ(lol::migrationLimit(10814, 1.0), 108);
++  EXPECT_EQ(lol::migrationLimit(10814, 0.25), 27);
++  EXPECT_EQ(lol::migrationLimit(10814, 0.0), 0);
++  EXPECT_EQ(lol::hbtIncreaseLimit(10, 0.5), 2);
++  EXPECT_EQ(lol::hbtIncreaseLimit(1000, 0.5), 5);
++}
++
++TEST(LolRefinerPolicyTest, ChecksGeometryAndGrid)
++{
++  EXPECT_TRUE(lol::boxesOverlap({0, 0, 10, 10}, {9, 9, 20, 20}));
++  EXPECT_FALSE(lol::boxesOverlap({0, 0, 10, 10}, {10, 0, 20, 10}));
++  EXPECT_TRUE(lol::gridAligned(120, 20, 20));
++  EXPECT_FALSE(lol::gridAligned(121, 20, 20));
++}
++
++TEST(LolRefinerPolicyTest, ClassifiesTopologyTransitions)
++{
++  EXPECT_EQ(lol::classifyTopology(false, false, false),
++            lol::TopologyTransition::SameTier);
++  EXPECT_EQ(lol::classifyTopology(false, true, false),
++            lol::TopologyTransition::ToCrossDie);
++  EXPECT_EQ(lol::classifyTopology(true, false, false),
++            lol::TopologyTransition::ToSameDie);
++  EXPECT_EQ(lol::classifyTopology(true, true, true),
++            lol::TopologyTransition::DriverFlip);
++
++  EXPECT_TRUE(lol::clockCrossingIncreases(true, false, true, true));
++  EXPECT_TRUE(lol::clockCrossingIncreases(false, true, true, true));
++  EXPECT_FALSE(lol::clockCrossingIncreases(true, true, true, true));
++  EXPECT_FALSE(lol::clockCrossingIncreases(true, true, true, false));
++  EXPECT_FALSE(lol::clockCrossingIncreases(true, false, false, true));
++}
++
++}  // namespace dpl
+diff --git a/src/drt/src/dr/FlexDR.cpp b/src/drt/src/dr/FlexDR.cpp
+index 337d53e0c..6201df5b5 100644
+--- a/src/drt/src/dr/FlexDR.cpp
++++ b/src/drt/src/dr/FlexDR.cpp
+@@ -35,11 +35,13 @@
+ #include <boost/archive/text_oarchive.hpp>
+ #include <boost/io/ios_state.hpp>
+ #include <chrono>
++#include <cstdlib>
+ #include <cstdio>
+ #include <fstream>
+ #include <iomanip>
+ #include <numeric>
+ #include <sstream>
++#include <thread>
+ 
+ #include "db/infra/KDTree.hpp"
+ #include "db/infra/frTime.h"
+@@ -933,6 +935,28 @@ void FlexDR::end(bool done)
+                     topBlock->getNumMarkers());
+     logger_->metric(fmt::format("route__wirelength__iter:{}", iter_),
+                     totWlen / topBlock->getDBUPerUU());
++
++    const char* checkpoint_dir = std::getenv("DRT_CHECKPOINT_DIR");
++    const bool checkpoint_enabled
++        = checkpoint_dir != nullptr && *checkpoint_dir != '\0';
++    if (checkpoint_enabled) {
++      const int checkpoint_iter = iter_ - 1;
++      const std::string checkpoint_prefix
++          = fmt::format("{}/route_iter{}", checkpoint_dir, checkpoint_iter);
++      std::ofstream route_metrics(checkpoint_prefix + ".route.json");
++      route_metrics << "{\n"
++                    << "  \"schema_version\": 1,\n"
++                    << "  \"iteration\": " << checkpoint_iter << ",\n"
++                    << "  \"detailedroute__route__drc_errors\": "
++                    << topBlock->getNumMarkers() << ",\n"
++                    << "  \"detailedroute__route__wirelength\": "
++                    << (totWlen / topBlock->getDBUPerUU()) << ",\n"
++                    << "  \"detailedroute__route__vias\": "
++                    << (totSCut + totMCut) << ",\n"
++                    << "  \"detailedroute__flow__errors__count\": 0\n"
++                    << "}\n";
++      route_metrics.close();
++    }
+   }
+ 
+   if (router_cfg_->VERBOSE > 0) {
+@@ -1432,7 +1456,54 @@ int FlexDR::main()
+       }
+     }
+     searchRepair(args);
+-    if (getDesign()->getTopBlock()->getNumMarkers() == 0) {
++
++    // Optional externally-gated per-iteration checkpoints.  This is disabled
++    // unless DRT_CHECKPOINT_DIR is set, so the normal OpenROAD flow is
++    // unchanged.  The controller can evaluate the checkpoint ODB and create
++    // the matching .done file before detailed routing continues.
++    const char* checkpoint_dir = std::getenv("DRT_CHECKPOINT_DIR");
++    const bool checkpoint_enabled
++        = checkpoint_dir != nullptr && *checkpoint_dir != '\0';
++    if (checkpoint_enabled) {
++      const int checkpoint_iter = iter_ - 1;
++      const std::string checkpoint_prefix
++          = fmt::format("{}/route_iter{}", checkpoint_dir, checkpoint_iter);
++      io::Writer checkpoint_writer(getDesign(), logger_);
++      checkpoint_writer.updateDb(db_, router_cfg_, false, true);
++      ord::OpenRoad::openRoad()->writeDb(
++          (checkpoint_prefix + ".odb").c_str());
++
++      std::ofstream ready(checkpoint_prefix + ".ready");
++      ready << checkpoint_iter << "\n";
++      ready.close();
++
++      const char* checkpoint_gate = std::getenv("DRT_CHECKPOINT_GATE");
++      if (checkpoint_gate != nullptr && std::string(checkpoint_gate) != "0") {
++        const std::string done_file = checkpoint_prefix + ".done";
++        logger_->info(DRT,
++                      2010,
++                      "Waiting for PPA checkpoint {} before continuing.",
++                      checkpoint_iter);
++        while (true) {
++          std::ifstream done(done_file);
++          if (done.good()) {
++            break;
++          }
++          std::this_thread::sleep_for(std::chrono::seconds(1));
++        }
++        logger_->info(DRT,
++                      2011,
++                      "PPA checkpoint {} acknowledged; continuing routing.",
++                      checkpoint_iter);
++      }
++    }
++    // A checkpoint experiment requests an exact iteration range so that two
++    // candidates cannot be compared using a different number of repair
++    // rounds merely because one reached zero markers early.  Preserve the
++    // normal early-exit behavior when checkpointing is disabled; when it is
++    // enabled, continue through END_ITERATION and stop immediately afterward.
++    if (getDesign()->getTopBlock()->getNumMarkers() == 0
++        && (!checkpoint_enabled || iter_ > router_cfg_->END_ITERATION)) {
+       break;
+     }
+     if (iter_ > router_cfg_->END_ITERATION) {
+diff --git a/src/odb/include/odb/db.h b/src/odb/include/odb/db.h
+index b2f971820..0e6d632eb 100644
+--- a/src/odb/include/odb/db.h
++++ b/src/odb/include/odb/db.h
+@@ -456,6 +456,13 @@ class dbDatabase : public dbObject
+   ///
+   static void commitEco(dbBlock* block);
+ 
++  ///
++  /// Accept changes already made on the block that generated the pending ECO
++  /// and discard its journal without replaying or undoing it.  Unlike
++  /// commitEco(), this is only for the source block after beginEco()/endEco().
++  ///
++  static void acceptEco(dbBlock* block);
++
+   ///
+   /// Undo any pending netlist changes.  Only supports:
+   ///   create and destroy of dbInst and dbNet
+diff --git a/src/odb/src/db/dbDatabase.cpp b/src/odb/src/db/dbDatabase.cpp
+index b2d9d6a22..cf59543fd 100644
+--- a/src/odb/src/db/dbDatabase.cpp
++++ b/src/odb/src/db/dbDatabase.cpp
+@@ -651,6 +651,17 @@ void dbDatabase::commitEco(dbBlock* block_)
+   }
+ }
+ 
++void dbDatabase::acceptEco(dbBlock* block_)
++{
++  _dbBlock* block = (_dbBlock*) block_;
++
++  // endEco() leaves the source block in its modified state and moves the
++  // recorded journal to _journal_pending.  commitEco() is intentionally not
++  // used here: it replays a remote delta and would apply these changes twice.
++  delete block->_journal_pending;
++  block->_journal_pending = nullptr;
++}
++
+ void dbDatabase::undoEco(dbBlock* block_)
+ {
+   _dbBlock* block = (_dbBlock*) block_;
+diff --git a/src/odb/src/db/dbJournal.cpp b/src/odb/src/db/dbJournal.cpp
+index 48f5cee2e..3ae534793 100644
+--- a/src/odb/src/db/dbJournal.cpp
++++ b/src/odb/src/db/dbJournal.cpp
+@@ -32,6 +32,8 @@
+ 
+ #include "dbJournal.h"
+ 
++#include <cstring>
++
+ #include "dbBTerm.h"
+ #include "dbBlock.h"
+ #include "dbCCSeg.h"
+@@ -1591,12 +1593,18 @@ void dbJournal::undo_deleteObject()
+       _log.pop(master_id);
+       _log.pop(name);
+       _log.pop(inst_id);
++      uint saved_flags;
++      _log.pop(saved_flags);
++      _dbInstFlags inst_flags;
++      static_assert(sizeof(inst_flags) == sizeof(saved_flags),
++                    "dbInst flags must fit in the journal word");
++      std::memcpy(&inst_flags, &saved_flags, sizeof(inst_flags));
+       dbLib* lib = dbLib::getLib(_block->getDb(), lib_id);
+       dbMaster* master = dbMaster::getMaster(lib, master_id);
+-      auto inst = dbInst::create(_block, master, name.c_str());
++      auto inst = dbInst::create(
++          _block, master, name.c_str(), inst_flags._physical_only);
+       _dbInst* impl = (_dbInst*) inst;
+-      uint* flags = (uint*) &impl->_flags;
+-      _log.pop(*flags);
++      impl->_flags = inst_flags;
+       _log.pop(x);
+       _log.pop(y);
+       _log.pop(group_id);
+@@ -1607,7 +1615,10 @@ void dbJournal::undo_deleteObject()
+         auto group = dbGroup::getGroup(_block, group_id);
+         group->addInst(inst);
+       }
+-      if (module_id != 0) {
++      // Physical-only instances cannot belong to a dbModule.  Older undo code
++      // could violate that invariant by first creating them as logical
++      // instances, so also tolerate a stale module id in such journals.
++      if (module_id != 0 && !inst_flags._physical_only) {
+         auto module = dbModule::getModule(_block, module_id);
+         module->addInst(inst);
+       }
+diff --git a/src/odb/test/cpp/TestJournal.cpp b/src/odb/test/cpp/TestJournal.cpp
+index 9f0f2acd5..1b2b9331d 100644
+--- a/src/odb/test/cpp/TestJournal.cpp
++++ b/src/odb/test/cpp/TestJournal.cpp
+@@ -3,6 +3,7 @@
+ #include <iostream>
+ #include <string>
+ 
++#include "../../src/db/dbInst.h"
+ #include "env.h"
+ #include "helper.h"
+ #include "odb/db.h"
+@@ -63,6 +64,54 @@ BOOST_FIXTURE_TEST_CASE(test_undo_inst_destroy, F_DEFAULT)
+   BOOST_TEST(inst->getRegion() == region);
+ }
+ 
++BOOST_FIXTURE_TEST_CASE(test_undo_physical_only_inst_destroy, F_DEFAULT)
++{
++  auto inst = dbInst::create(block, and2, "physical_only", true);
++  inst->setPlacementStatus(dbPlacementStatus::PLACED);
++  const Point location(1000, 2000);
++  inst->setLocation(location.x(), location.y());
++  BOOST_TEST(inst->getModule() == nullptr);
++
++  // Exercise two cycles because a bad first undo leaves the physical-only
++  // instance in the top module and the next undo then fails with ODB-0297.
++  const auto original = inst;
++  for (int cycle = 0; cycle < 2; cycle++) {
++    in_eco([&]() { dbInst::destroy(inst); });
++
++    inst = block->findInst("physical_only");
++    BOOST_REQUIRE(inst != nullptr);
++    BOOST_TEST(inst == original);
++    BOOST_TEST(inst->getModule() == nullptr);
++    const bool physical_only
++        = reinterpret_cast<_dbInst*>(inst)->_flags._physical_only;
++    BOOST_TEST(physical_only);
++    BOOST_TEST(inst->getPlacementStatus() == dbPlacementStatus::PLACED);
++    BOOST_TEST(inst->getLocation() == location);
++  }
++}
++
++BOOST_FIXTURE_TEST_CASE(test_undo_legacy_polluted_physical_only_inst_destroy,
++                        F_DEFAULT)
++{
++  auto inst = dbInst::create(block, and2, "legacy_polluted");
++  BOOST_REQUIRE(inst->getModule() == block->getTopModule());
++
++  // Model the invalid state produced by the old undo implementation: the
++  // physical-only flag was restored only after create had added the instance
++  // to the top module.
++  auto impl = reinterpret_cast<_dbInst*>(inst);
++  impl->_flags._physical_only = true;
++
++  in_eco([&]() { dbInst::destroy(inst); });
++
++  auto restored = block->findInst("legacy_polluted");
++  BOOST_REQUIRE(restored != nullptr);
++  BOOST_TEST(restored->getModule() == nullptr);
++  const bool physical_only
++      = reinterpret_cast<_dbInst*>(restored)->_flags._physical_only;
++  BOOST_TEST(physical_only);
++}
++
+ BOOST_FIXTURE_TEST_CASE(test_undo_net_create, F_DEFAULT)
+ {
+   in_eco([&]() {
+@@ -143,6 +192,23 @@ BOOST_FIXTURE_TEST_CASE(test_undo_inst_move, F_DEFAULT)
+   BOOST_TEST(inst->getBBox()->getBox() == bbox);
+ }
+ 
++BOOST_FIXTURE_TEST_CASE(test_accept_inst_move, F_DEFAULT)
++{
++  auto inst = dbInst::create(block, and2, "a");
++  inst->setPlacementStatus(dbPlacementStatus::PLACED);
++
++  dbDatabase::beginEco(block);
++  inst->setLocation(3000, 4000);
++  dbDatabase::endEco(block);
++  dbDatabase::acceptEco(block);
++  BOOST_TEST(inst->getLocation() == Point(3000, 4000));
++
++  // Accepting must clear the pending journal so a subsequent transaction can
++  // be independently rolled back.
++  in_eco([&]() { inst->setLocation(5000, 6000); });
++  BOOST_TEST(inst->getLocation() == Point(3000, 4000));
++}
++
+ BOOST_FIXTURE_TEST_CASE(test_undo_inst_flip, F_DEFAULT)
+ {
+   auto inst = dbInst::create(block, and2, "a");
+diff --git a/src/psm/src/ir_solver.cpp b/src/psm/src/ir_solver.cpp
+index 6f037076e..c10a7c236 100644
+--- a/src/psm/src/ir_solver.cpp
++++ b/src/psm/src/ir_solver.cpp
+@@ -854,8 +854,8 @@ void IRSolver::buildCondMatrixAndVoltages(
+   }
+   G.setFromTriplets(cond_values.begin(), cond_values.end());
+   if (!is_ground) {
+-    for (auto& j : J) {
+-      j = -j;
++    for (Eigen::Index index = 0; index < J.size(); index++) {
++      J[index] = -J[index];
+     }
+   }
+   cond_values.clear();
+diff --git a/src/rsz/include/rsz/Resizer.hh b/src/rsz/include/rsz/Resizer.hh
+index e359c4fdf..45536c61a 100644
+--- a/src/rsz/include/rsz/Resizer.hh
++++ b/src/rsz/include/rsz/Resizer.hh
+@@ -266,6 +266,9 @@ class Resizer : public dbStaState
+   bool dontTouch(const Instance* inst);
+   void setDontTouch(const Net* net, bool dont_touch);
+   bool dontTouch(const Net* net);
++  // A net ECO must also honor protected *endpoint* instances, even when
++  // neither the candidate driver nor the net itself is dont-touch.
++  bool hasDontTouchEndpoint(const Net* net);
+ 
+   void setMaxUtilization(double max_utilization);
+   // Remove all or selected buffers from the netlist.
+@@ -430,6 +433,10 @@ class Resizer : public dbStaState
+   void eliminateDeadLogic(bool clean_nets);
+ 
+  protected:
++  // Internal guards; no additional public command or API is exposed.
++  bool canCloneInstance(Instance* inst);
++  bool withinTierArea(const LibertyCell* added = nullptr,
++                      const Instance* removed = nullptr);
+   void init();
+   void initDesignArea();
+   void ensureLevelDrvrVertices();
+@@ -439,6 +446,12 @@ class Resizer : public dbStaState
+   bool isTristateDriver(const Pin* pin);
+   void checkLibertyForAllCorners();
+   void findBuffers();
++  // Open3DBench LoL physical-net tier, including the physical side of HBT pins.
++  // Zero denotes a conventional 2D net; 3 denotes an illegal mixed-tier net.
++  int physicalNetTier(const Net* net);
++  // Select an ordinary buffer on the net's physical tier. Returns nullptr
++  // when a safe insertion is impossible; no netlist edits have occurred yet.
++  LibertyCell* bufferCellForNet(LibertyCell* preferred, const Net* net);
+   bool isLinkCell(LibertyCell* cell);
+   void findTargetLoads();
+   void balanceBin(const vector<odb::dbInst*>& bin,
+@@ -498,7 +511,7 @@ class Resizer : public dbStaState
+   float portFanoutLoad(LibertyPort* port) const;
+   float portCapacitance(LibertyPort* input, const Corner* corner) const;
+   float pinCapacitance(const Pin* pin, const DcalcAnalysisPt* dcalc_ap) const;
+-  void swapPins(Instance* inst,
++  bool swapPins(Instance* inst,
+                 LibertyPort* port1,
+                 LibertyPort* port2,
+                 bool journal);
+diff --git a/src/rsz/src/Rebuffer.cc b/src/rsz/src/Rebuffer.cc
+index 3bdabb4b3..9d4bfc52d 100644
+--- a/src/rsz/src/Rebuffer.cc
++++ b/src/rsz/src/Rebuffer.cc
+@@ -45,6 +45,7 @@
+ #include "sta/Parasitics.hh"
+ #include "sta/PortDirection.hh"
+ #include "sta/Units.hh"
++#include "utl/scope.h"
+ 
+ namespace rsz {
+ 
+@@ -74,7 +75,11 @@ int RepairSetup::rebuffer(const Pin* drvr_pin)
+ 
+   if (network_->isTopLevelPort(drvr_pin)) {
+     net = network_->net(network_->term(drvr_pin));
+-    LibertyCell* buffer_cell = resizer_->buffer_lowest_drive_;
++    LibertyCell* buffer_cell
++        = resizer_->bufferCellForNet(resizer_->buffer_lowest_drive_, net);
++    if (buffer_cell == nullptr) {
++      return 0;
++    }
+     // Should use sdc external driver here.
+     LibertyPort* input;
+     buffer_cell->bufferPorts(input, drvr_port_);
+@@ -85,6 +90,27 @@ int RepairSetup::rebuffer(const Pin* drvr_pin)
+     drvr_port_ = network_->libertyPort(drvr_pin);
+   }
+ 
++  // Top-down rebuffering can reconnect both loads and a hierarchical driver.
++  // Reject an unsafe candidate before creating any nets or instances. HBTs
++  // are fixed physical boundaries, not ordinary transparent buffer choices.
++  if (resizer_->hasDontTouchEndpoint(net)) {
++    return 0;
++  }
++
++  // Every buffer in this physical-net tree must live on the same die.
++  // Filter before dynamic programming so timing costs describe the cell
++  // that will actually be inserted, rather than retargeting after the ECO.
++  LibertyCellSeq tier_buffers;
++  for (LibertyCell* buffer : resizer_->buffer_cells_) {
++    if (resizer_->bufferCellForNet(buffer, net) == buffer) {
++      tier_buffers.push_back(buffer);
++    }
++  }
++  if (tier_buffers.empty()) {
++    return 0;
++  }
++  utl::SetAndRestore set_tier_buffers(resizer_->buffer_cells_, tier_buffers);
++
+   if (drvr_port_
+       && net
+       // Verilog connects by net name, so there is no way to distinguish the
+diff --git a/src/rsz/src/RepairDesign.cc b/src/rsz/src/RepairDesign.cc
+index 3c418c796..2f1ccceee 100644
+--- a/src/rsz/src/RepairDesign.cc
++++ b/src/rsz/src/RepairDesign.cc
+@@ -51,6 +51,7 @@
+ #include "sta/Search.hh"
+ #include "sta/SearchPred.hh"
+ #include "sta/Units.hh"
++#include "utl/scope.h"
+ 
+ namespace rsz {
+ 
+@@ -657,8 +658,37 @@ void RepairDesign::repairNet(Net* net,
+                              int& fanout_violations,
+                              int& length_violations)
+ {
++  LibertyCell* tier_buffer
++      = resizer_->bufferCellForNet(resizer_->buffer_lowest_drive_, net);
++  if (tier_buffer == nullptr) {
++    return;
++  }
++  utl::SetAndRestore set_tier_buffer(resizer_->buffer_lowest_drive_,
++                                     tier_buffer);
++  std::vector<LibertyCell*> tier_sizes;
++  for (LibertyCell* buffer : buffer_sizes_) {
++    if (resizer_->bufferCellForNet(buffer, net) == buffer) {
++      tier_sizes.push_back(buffer);
++    }
++  }
++  utl::SetAndRestore set_tier_sizes(buffer_sizes_, tier_sizes);
++
+   // Hands off special nets.
+   if (!db_network_->isSpecial(net)) {
++    // makeRepeater may preserve a protected load by moving *all other* pins,
++    // including a protected driver or another HBT. Until the complete move
++    // set can be proven safe, keep topology intact but retain legal sizing
++    // of the ordinary driver. This is per-candidate, not a repair-wide ban.
++    if (resizer_->hasDontTouchEndpoint(net)) {
++      if (resize_drvr) {
++        const int resized = resizer_->resizeToTargetSlew(drvr_pin);
++        resize_count_ += resized;
++        if (resized > 0) {
++          repaired_net_count++;
++        }
++      }
++      return;
++    }
+     debugPrint(logger_,
+                RSZ,
+                "repair_net",
+diff --git a/src/rsz/src/RepairHold.cc b/src/rsz/src/RepairHold.cc
+index 3147b01fc..094b680f0 100644
+--- a/src/rsz/src/RepairHold.cc
++++ b/src/rsz/src/RepairHold.cc
+@@ -407,8 +407,18 @@ void RepairHold::repairEndHold(Vertex* end_vertex,
+                             ? network_->net(network_->term(path_pin))
+                             : network_->net(path_pin);
+         dbNet* db_path_net = db_network_->staToDb(path_net);
+-        if (path_vertex->isDriver(network_) && !resizer_->dontTouch(path_net)
++        if (path_vertex->isDriver(network_)
++            && !resizer_->dontTouch(path_net)
++            // makeHoldDelay rewires the original driver as well as loads.
++            && !resizer_->dontTouch(network_->instance(path_pin))
+             && !db_path_net->isConnectedByAbutment()) {
++          LibertyCell* tier_buffer_cell
++              = resizer_->bufferCellForNet(buffer_cell, path_net);
++          if (tier_buffer_cell == nullptr) {
++            // Do not compound an already mixed-tier physical net, or use a
++            // buffer from the other die when its local counterpart is absent.
++            continue;
++          }
+           PinSeq load_pins;
+           Slacks slacks;
+           mergeInit(slacks);
+@@ -421,7 +431,8 @@ void RepairHold::repairEndHold(Vertex* end_vertex,
+             if (pred.searchTo(fanout) && pred.searchThru(edge)) {
+               Slack fanout_hold_slack = sta_->vertexSlack(fanout, min_);
+               Pin* load_pin = fanout->pin();
+-              if (fanout_hold_slack < hold_margin) {
++              if (fanout_hold_slack < hold_margin
++                  && !resizer_->dontTouch(network_->instance(load_pin))) {
+                 load_pins.push_back(load_pin);
+                 Slacks fanout_slacks;
+                 sta_->vertexSlacks(fanout, fanout_slacks);
+@@ -457,8 +468,11 @@ void RepairHold::repairEndHold(Vertex* end_vertex,
+                   - excluded_cap;
+             ArcDelay buffer_delays[RiseFall::index_count];
+             Slew buffer_slews[RiseFall::index_count];
+-            resizer_->bufferDelays(
+-                buffer_cell, load_cap, dcalc_ap, buffer_delays, buffer_slews);
++            resizer_->bufferDelays(tier_buffer_cell,
++                                   load_cap,
++                                   dcalc_ap,
++                                   buffer_delays,
++                                   buffer_slews);
+             // setup_slack > -hold_slack
+             if (allow_setup_violations
+                 || (slacks[rise_index_][max_index_] - setup_margin
+@@ -488,7 +502,7 @@ void RepairHold::repairEndHold(Vertex* end_vertex,
+               makeHoldDelay(path_vertex,
+                             load_pins,
+                             loads_have_out_port,
+-                            buffer_cell,
++                            tier_buffer_cell,
+                             buffer_loc);
+               Slew slew_after = sta_->vertexSlew(path_vertex, max_);
+               Slack setup_slack_after = sta_->worstSlack(max_);
+diff --git a/src/rsz/src/RepairSetup.cc b/src/rsz/src/RepairSetup.cc
+index 4ea5affd1..83e6613c4 100644
+--- a/src/rsz/src/RepairSetup.cc
++++ b/src/rsz/src/RepairSetup.cc
+@@ -267,6 +267,15 @@ bool RepairSetup::repairSetup(const float setup_slack_margin,
+                                       skip_buffering,
+                                       skip_buffer_removal,
+                                       setup_slack_margin);
++      // Rebuffering can create a batch from a cached DP solution. Check its
++      // actual physical area before committing any journal checkpoint.
++      if (!resizer_->withinTierArea()) {
++        logger_->info(RSZ, 1004, "Physical tier area rejected setup transaction; restoring best checkpoint");
++        resizer_->journalRestore(resize_count_, inserted_buffer_count_,
++                                 cloned_gate_count_, swap_pin_count_,
++                                 removed_buffer_count_);
++        break;
++      }
+       if (!changed) {
+         if (pass != 1) {
+           debugPrint(logger_,
+@@ -620,8 +629,10 @@ bool RepairSetup::repairPath(PathRef& path,
+           const int init_buffer_count = inserted_buffer_count_;
+           splitLoads(drvr_path, drvr_index, path_slack, &expanded);
+           split_load_buffer_count_ = inserted_buffer_count_ - init_buffer_count;
+-          changed = true;
+-          break;
++          if (split_load_buffer_count_ > 0) {
++            changed = true;
++            break;
++          }
+         }
+       }
+     }
+@@ -720,9 +731,10 @@ bool RepairSetup::swapPins(const PathRef* drvr_path,
+                    cell->name(),
+                    input_port->name(),
+                    swap_port->name());
+-        resizer_->swapPins(drvr, input_port, swap_port, true);
+-        swap_pin_count_++;
+-        return true;
++        if (resizer_->swapPins(drvr, input_port, swap_port, true)) {
++          swap_pin_count_++;
++          return true;
++        }
+       }
+     }
+   }
+@@ -1236,7 +1248,8 @@ bool RepairSetup::cloneDriver(const PathRef* drvr_path,
+ 
+   Instance* drvr_inst = db_network_->instance(drvr_pin);
+ 
+-  if (!resizer_->isSingleOutputCombinational(drvr_inst)) {
++  if (!resizer_->canCloneInstance(drvr_inst)
++      || !resizer_->isSingleOutputCombinational(drvr_inst)) {
+     return false;
+   }
+ 
+@@ -1264,7 +1277,9 @@ bool RepairSetup::cloneDriver(const PathRef* drvr_path,
+                                        network_->instance(drvr_pin),
+                                        parent,
+                                        drvr_loc);
+-
++  if (clone_inst == nullptr) {
++    return false;
++  }
+   cloned_gate_count_++;
+ 
+   debugPrint(logger_,
+@@ -1365,6 +1380,9 @@ bool RepairSetup::cloneDriver(const PathRef* drvr_path,
+     }
+   }
+   resizer_->parasiticsInvalid(out_net);
++  // Cloning removes loads from the original output as well as adding the
++  // new output and duplicating all input loads.
++  resizer_->parasiticsInvalid(network_->net(drvr_pin));
+   return true;
+ }
+ 
+@@ -1374,6 +1392,11 @@ void RepairSetup::splitLoads(const PathRef* drvr_path,
+                              PathExpanded* expanded)
+ {
+   Pin* drvr_pin = drvr_path->pin(this);
++  // The split/journal code reconnects selected loads. Reject this candidate
++  // before it creates a buffer if the physical net has a protected boundary.
++  if (resizer_->hasDontTouchEndpoint(network_->net(drvr_pin))) {
++    return;
++  }
+ 
+   const PathRef* load_path = expanded->path(drvr_index + 1);
+   Vertex* load_vertex = load_path->vertex(sta_);
+@@ -1431,7 +1454,11 @@ void RepairSetup::splitLoads(const PathRef* drvr_path,
+   // H-Fix Use driver parent for hierarchy, not the top instance
+   Instance* parent = db_network_->getOwningInstanceParent(drvr_pin);
+ 
+-  LibertyCell* buffer_cell = resizer_->buffer_lowest_drive_;
++  LibertyCell* buffer_cell = resizer_->bufferCellForNet(
++      resizer_->buffer_lowest_drive_, db_network_->dbToSta(db_drvr_net));
++  if (buffer_cell == nullptr) {
++    return;
++  }
+   const Point drvr_loc = db_network_->location(drvr_pin);
+ 
+   // H-Fix make the buffer in the parent of the driver pin
+@@ -1965,6 +1992,13 @@ void RepairSetup::repairSetupLastGasp(const OptoParams& params, int& num_viols)
+                                       true /* skip_buffering */,
+                                       true /* skip_buffer_removal */,
+                                       params.setup_slack_margin);
++      if (!resizer_->withinTierArea()) {
++        logger_->info(RSZ, 1005, "Physical tier area rejected last-gasp transaction; restoring best checkpoint");
++        resizer_->journalRestore(resize_count_, inserted_buffer_count_,
++                                 cloned_gate_count_, swap_pin_count_,
++                                 removed_buffer_count_);
++        break;
++      }
+ 
+       if (!changed) {
+         if (pass != 1) {
+diff --git a/src/rsz/src/Resizer.cc b/src/rsz/src/Resizer.cc
+index 015a3e0e9..d0b2af8bf 100644
+--- a/src/rsz/src/Resizer.cc
++++ b/src/rsz/src/Resizer.cc
+@@ -36,6 +36,7 @@
+ #include "rsz/Resizer.hh"
+ 
+ #include <cmath>
++#include <cstdlib>
+ #include <limits>
+ #include <optional>
+ 
+@@ -45,6 +46,7 @@
+ #include "RepairDesign.hh"
+ #include "RepairHold.hh"
+ #include "RepairSetup.hh"
++#include "TierSafety.hh"
+ #include "boost/multi_array.hpp"
+ #include "db_sta/dbNetwork.hh"
+ #include "sta/ArcDelayCalc.hh"
+@@ -311,7 +313,9 @@ bool Resizer::removeBuffer(Instance* buffer,
+                            bool recordJournal)
+ {
+   LibertyCell* lib_cell = network_->libertyCell(buffer);
+-  if (!lib_cell || !lib_cell->isBuffer()) {
++  if (!lib_cell || !lib_cell->isBuffer()
++      || tier::isHbt(
++          db_network_->staToDb(buffer)->getMaster()->getConstName())) {
+     return false;
+   }
+   // Do not remove buffers connected to input/output ports
+@@ -320,19 +324,8 @@ bool Resizer::removeBuffer(Instance* buffer,
+     return false;
+   }
+   dbInst* db_inst = db_network_->staToDb(buffer);
+-  if (db_inst->isDoNotTouch()) {
+-    if (honorDontTouchFixed) {
+-      return false;
+-    }
+-    //  remove instance dont touch
+-    db_inst->setDoNotTouch(false);
+-  }
+-  if (db_inst->isFixed()) {
+-    if (honorDontTouchFixed) {
+-      return false;
+-    }
+-    // change FIXED to PLACED just in case
+-    db_inst->setPlacementStatus(odb::dbPlacementStatus::PLACED);
++  if (honorDontTouchFixed && (db_inst->isDoNotTouch() || db_inst->isFixed())) {
++    return false;
+   }
+   LibertyPort *in_port, *out_port;
+   lib_cell->bufferPorts(in_port, out_port);
+@@ -342,14 +335,10 @@ bool Resizer::removeBuffer(Instance* buffer,
+   Net* out_net = db_network_->net(out_pin);
+   dbNet* in_db_net = db_network_->staToDb(in_net);
+   dbNet* out_db_net = db_network_->staToDb(out_net);
+-  // honor net dont-touch on input net or output net
++  // A manual buffer selection does not grant permission to edit protected
++  // physical boundary nets (including removing an endpoint on the survivor).
+   if (in_db_net->isDoNotTouch() || out_db_net->isDoNotTouch()) {
+-    if (honorDontTouchFixed) {
+-      return false;
+-    }
+-    // remove net dont touch for manual ECO
+-    in_db_net->setDoNotTouch(false);
+-    out_db_net->setDoNotTouch(false);
++    return false;
+   }
+   bool out_net_ports = hasPort(out_net);
+   Net *survivor, *removed;
+@@ -367,6 +356,43 @@ bool Resizer::removeBuffer(Instance* buffer,
+     removed = out_net;
+   }
+ 
++  // mergeNet disconnects EVERY terminal of the removed net. Checking only
++  // the buffer's own dont-touch bit misses an HBT (or other protected load)
++  // driven by an ordinary buffer. Preflight before clearing attributes,
++  // recording a journal, or modifying any connectivity. A manually selected
++  // buffer grants no permission to reconnect its protected neighbours.
++  for (Net* affected : {in_net, out_net}) {
++    // Removing the buffer itself changes surviving-net membership too;
++    // protect both sides in manual and journaled optimization modes.
++    for (odb::dbITerm* iterm : db_network_->staToDb(affected)->getITerms()) {
++      dbInst* endpoint = iterm->getInst();
++      if (endpoint != db_inst && dontTouch(db_network_->dbToSta(endpoint))) {
++        debugPrint(logger_,
++                   RSZ,
++                   "remove_buffer",
++                   1,
++                   "keep {}: merge/rollback on {} would reconnect protected "
++                   "endpoint {}",
++                   db_network_->name(buffer),
++                   db_network_->name(affected),
++                   endpoint->getConstName());
++        return false;
++      }
++    }
++  }
++  if (sdc_->isConstrained(in_pin) || sdc_->isConstrained(out_pin)
++      || sdc_->isConstrained(removed) || sdc_->isConstrained(buffer)) {
++    return false;
++  }
++
++  if (!honorDontTouchFixed) {
++    db_inst->setDoNotTouch(false);
++    if (db_inst->isFixed()) {
++      db_inst->setPlacementStatus(odb::dbPlacementStatus::PLACED);
++    }
++    in_db_net->setDoNotTouch(false);
++    out_db_net->setDoNotTouch(false);
++  }
+   if (recordJournal) {
+     journalRemoveBuffer(buffer);
+   }
+@@ -630,6 +656,10 @@ Instance* Resizer::bufferInput(const Pin* top_pin, LibertyCell* buffer_cell)
+ {
+   Term* term = db_network_->term(top_pin);
+   Net* input_net = db_network_->net(term);
++  buffer_cell = bufferCellForNet(buffer_cell, input_net);
++  if (buffer_cell == nullptr) {
++    return nullptr;
++  }
+   LibertyPort *input, *output;
+   buffer_cell->bufferPorts(input, output);
+ 
+@@ -764,6 +794,14 @@ void Resizer::bufferOutput(const Pin* top_pin, LibertyCell* buffer_cell)
+   NetworkEdit* network = networkEdit();
+   Term* term = network_->term(top_pin);
+   Net* output_net = network_->net(term);
++  // This operation moves all non-port pins, not just the output driver.
++  if (hasDontTouchEndpoint(output_net)) {
++    return;
++  }
++  buffer_cell = bufferCellForNet(buffer_cell, output_net);
++  if (buffer_cell == nullptr) {
++    return;
++  }
+   LibertyPort *input, *output;
+   buffer_cell->bufferPorts(input, output);
+   string buffer_name = makeUniqueInstName("output");
+@@ -1023,6 +1061,9 @@ LibertyCellSeq Resizer::getSwappableCells(LibertyCell* source_cell)
+ 
+   if (equiv_cells) {
+     for (LibertyCell* equiv_cell : *equiv_cells) {
++      if (!tier::swappable(source_cell->name(), equiv_cell->name())) {
++        continue;
++      }
+       if (match_cell_footprint_) {
+         const bool footprints_match = sta::stringEqIf(source_cell->footprint(),
+                                                       equiv_cell->footprint());
+@@ -1218,16 +1259,11 @@ void Resizer::eraseParasitics(const Net* net)
+   parasitics_invalid_.erase(net);
+ }
+ 
+-void Resizer::swapPins(Instance* inst,
++bool Resizer::swapPins(Instance* inst,
+                        LibertyPort* port1,
+                        LibertyPort* port2,
+                        bool journal)
+ {
+-  // Add support for undo.
+-  if (journal) {
+-    journalSwapPins(inst, port1, port2);
+-  }
+-
+   Pin *found_pin1, *found_pin2;
+   Net *net1, *net2;
+ 
+@@ -1266,6 +1302,21 @@ void Resizer::swapPins(Instance* inst,
+     }
+   }
+ 
++  delete pin_iter;
++  // Preflight before the journal: even a logically equivalent pin swap
++  // changes physical boundary endpoint membership and its rollback rewires it.
++  if (dontTouch(inst) || net1 == nullptr || net2 == nullptr
++      || hasDontTouchEndpoint(net1) || hasDontTouchEndpoint(net2)) {
++    return false;
++  }
++  const int inst_tier = tier::masterTier(network_->libertyCell(inst)->name());
++  if (physicalNetTier(net1) != inst_tier
++      || physicalNetTier(net2) != inst_tier) {
++    return false;
++  }
++  if (journal) {
++    journalSwapPins(inst, port1, port2);
++  }
+   if (net1 != nullptr && net2 != nullptr) {
+     // Swap the ports and nets
+     // Support for hierarchy, swap modnets as well as dbnets
+@@ -1297,6 +1348,7 @@ void Resizer::swapPins(Instance* inst,
+                            db_network_->dbToSta(flat_net_pin2));  // net2);
+     }
+   }
++  return true;
+ }
+ 
+ // Replace LEF with LEF so ports stay aligned in instance.
+@@ -1304,12 +1356,35 @@ bool Resizer::replaceCell(Instance* inst,
+                           const LibertyCell* replacement,
+                           const bool journal)
+ {
++  if (journal && dontTouch(inst)) {
++    return false;
++  }
+   const char* replacement_name = replacement->name();
+   dbMaster* replacement_master = db_->findMaster(replacement_name);
+ 
+   if (replacement_master) {
+     dbInst* dinst = db_network_->staToDb(inst);
+     dbMaster* master = dinst->getMaster();
++    // Final mutation guard as well as candidate filtering: a future caller
++    // must not turn gate sizing into an unmanaged cross-die move or replace
++    // a physical HBT by an electrically equivalent logic buffer.
++    if (!tier::swappable(master->getConstName(),
++                         replacement_master->getConstName())) {
++      debugPrint(logger_,
++                 RSZ,
++                 "resize",
++                 1,
++                 "reject physical-tier replacement {}: {} -> {}",
++                 dinst->getConstName(),
++                 master->getConstName(),
++                 replacement_master->getConstName());
++      return false;
++    }
++    if (journal && !withinTierArea(replacement, inst)) {
++      logger_->info(RSZ, 1001, "Physical tier area rejected sizing {} -> {}",
++                    master->getConstName(), replacement_name);
++      return false;
++    }
+     designAreaIncr(-area(master));
+     Cell* replacement_cell1 = db_network_->dbToSta(replacement_master);
+     if (journal) {
+@@ -1643,7 +1718,7 @@ void Resizer::setDontUse(LibertyCell* cell, bool dont_use)
+ 
+ bool Resizer::dontUse(LibertyCell* cell)
+ {
+-  return cell->dontUse() || dont_use_.hasKey(cell);
++  return tier::isHbt(cell->name()) || cell->dontUse() || dont_use_.hasKey(cell);
+ }
+ 
+ void Resizer::setDontTouch(const Instance* inst, bool dont_touch)
+@@ -1658,7 +1733,162 @@ bool Resizer::dontTouch(const Instance* inst)
+   if (!db_inst) {
+     return false;
+   }
+-  return db_inst->isDoNotTouch() || db_inst->isPad();
++  return tier::isHbt(db_inst->getMaster()->getConstName())
++         || db_inst->isDoNotTouch() || db_inst->isPad();
++}
++
++bool Resizer::hasDontTouchEndpoint(const Net* net)
++{
++  if (net == nullptr) {
++    return false;
++  }
++  dbNet* db_net = db_network_->staToDb(net);
++  if (db_net == nullptr) {
++    return false;
++  }
++  if (db_net->isDoNotTouch()) {
++    return true;
++  }
++  for (odb::dbITerm* iterm : db_net->getITerms()) {
++    if (dontTouch(db_network_->dbToSta(iterm->getInst()))) {
++      return true;
++    }
++  }
++  return false;
++}
++
++bool Resizer::canCloneInstance(Instance* inst)
++{
++  if (dontTouch(inst) || network_->libertyCell(inst) == nullptr) {
++    return false;
++  }
++  const int inst_tier = tier::masterTier(network_->libertyCell(inst)->name());
++  std::unique_ptr<InstancePinIterator> pins(network_->pinIterator(inst));
++  while (pins->hasNext()) {
++    Pin* pin = pins->next();
++    Net* net = network_->net(pin);
++    // Unconnected/PG ports do not gain a connection during cloning.
++    if (net && (hasDontTouchEndpoint(net)
++                || physicalNetTier(net) != inst_tier)) {
++      return false;
++    }
++  }
++  return true;
++}
++
++bool Resizer::withinTierArea(const LibertyCell* added, const Instance* removed)
++{
++  const char* bottom_cap = std::getenv("LEGAL_BOTTOM_MAX_AREA_UM2");
++  const char* upper_cap = std::getenv("LEGAL_UPPER_MAX_AREA_UM2");
++  if (!bottom_cap && !upper_cap) {
++    return true;
++  }
++  double limits[3] = {0.0, std::numeric_limits<double>::infinity(),
++                     std::numeric_limits<double>::infinity()};
++  for (const auto& entry : {std::make_pair(tier::bottom, bottom_cap),
++                            std::make_pair(tier::upper, upper_cap)}) {
++    if (entry.second) {
++      char* end = nullptr;
++      limits[entry.first] = std::strtod(entry.second, &end);
++      if (end == entry.second || *end != '\0'
++          || !std::isfinite(limits[entry.first]) || limits[entry.first] <= 0) {
++        logger_->error(RSZ, 1002, "Invalid physical tier area cap");
++      }
++    }
++  }
++  double used[3] = {0.0, 0.0, 0.0};
++  const auto accumulate = [&](dbMaster* master, double sign) {
++    const int side = tier::masterTier(master->getConstName());
++    if (side == tier::bottom || side == tier::upper) {
++      const double dbu = block_->getDbUnitsPerMicron();
++      used[side] += sign * double(master->getWidth()) * master->getHeight()
++                    / (dbu * dbu);
++    }
++  };
++  for (dbInst* inst : block_->getInsts()) {
++    accumulate(inst->getMaster(), 1.0);
++  }
++  if (removed) {
++    accumulate(db_network_->staToDb(removed)->getMaster(), -1.0);
++  }
++  if (added) {
++    dbMaster* master = db_->findMaster(added->name());
++    if (master == nullptr) {
++      return false;
++    }
++    accumulate(master, 1.0);
++  }
++  return used[tier::bottom] <= limits[tier::bottom] + 1e-9
++         && used[tier::upper] <= limits[tier::upper] + 1e-9;
++}
++
++int Resizer::physicalNetTier(const Net* net)
++{
++  if (net == nullptr) {
++    return tier::mixed;
++  }
++  dbNet* db_net = db_network_->staToDb(net);
++  if (db_net == nullptr) {
++    return tier::none;
++  }
++  int result = tier::none;
++  for (odb::dbITerm* iterm : db_net->getITerms()) {
++    if (iterm->getSigType() == odb::dbSigType::POWER
++        || iterm->getSigType() == odb::dbSigType::GROUND) {
++      continue;
++    }
++    result |= tier::pinTier(iterm->getInst()->getMaster()->getConstName(),
++                            iterm->getMTerm()->getConstName());
++  }
++  return result;
++}
++
++LibertyCell* Resizer::bufferCellForNet(LibertyCell* preferred, const Net* net)
++{
++  if (preferred == nullptr) {
++    return nullptr;
++  }
++  const int net_tier = physicalNetTier(net);
++  if (net_tier == tier::mixed) {
++    // An existing cross-tier physical net must first be reconstructed with
++    // HBTs; a 2D repair is not allowed to guess which die owns its new cells.
++    return nullptr;
++  }
++  if (tier::masterTier(preferred->name()) == net_tier && !dontUse(preferred)
++      && withinTierArea(preferred)) {
++    return preferred;
++  }
++
++  // Prefer the same drive-strength counterpart on the correct die. Hold
++  // repair evaluates this returned cell's delay BEFORE starting its ECO.
++  std::string counterpart = preferred->name();
++  const int preferred_tier = tier::masterTier(counterpart);
++  if (preferred_tier != tier::none && net_tier != tier::none) {
++    counterpart.resize(counterpart.size()
++                       - (preferred_tier == tier::bottom ? 7 : 6));
++    counterpart += net_tier == tier::bottom ? "_bottom" : "_upper";
++    LibertyCell* cell = network_->findLibertyCell(counterpart.c_str());
++    if (cell && cell->isBuffer() && isLinkCell(cell) && !dontUse(cell)
++        && withinTierArea(cell)) {
++      return cell;
++    }
++  }
++
++  LibertyCell* closest = nullptr;
++  float best_distance = std::numeric_limits<float>::max();
++  const float preferred_drive = bufferDriveResistance(preferred);
++  for (LibertyCell* cell : buffer_cells_) {
++    if (tier::masterTier(cell->name()) == net_tier && !dontUse(cell)
++        && withinTierArea(cell)) {
++      const float distance
++          = std::abs(bufferDriveResistance(cell) - preferred_drive);
++      if (distance < best_distance) {
++        closest = cell;
++        best_distance = distance;
++      }
++    }
++  }
++  return closest;
+ }
+ 
+ void Resizer::setDontTouch(const Net* net, bool dont_touch)
+@@ -1919,7 +2149,7 @@ void Resizer::repairTieFanout(LibertyPort* tie_port,
+       Pin* drvr_pin = network_->findPin(inst, tie_port);
+       if (drvr_pin) {
+         Net* net = network_->net(drvr_pin);
+-        if (net && !dontTouch(net)) {
++        if (net && !dontTouch(net) && !hasDontTouchEndpoint(net)) {
+           NetConnectedPinIterator* pin_iter
+               = network_->connectedPinIterator(net);
+           while (pin_iter->hasNext()) {
+@@ -2823,6 +3053,9 @@ InstanceSeq Resizer::findClkInverters()
+ 
+ void Resizer::cloneClkInverter(Instance* inv)
+ {
++  if (!canCloneInstance(inv)) {
++    return;
++  }
+   LibertyCell* inv_cell = network_->libertyCell(inv);
+   LibertyPort *in_port, *out_port;
+   inv_cell->bufferPorts(in_port, out_port);
+@@ -2833,7 +3066,7 @@ void Resizer::cloneClkInverter(Instance* inv)
+   Net* out_net = network_->isTopLevelPort(out_pin)
+                      ? network_->net(network_->term(out_pin))
+                      : network_->net(out_pin);
+-  if (out_net) {
++  if (out_net && !hasDontTouchEndpoint(out_net)) {
+     const char* inv_name = network_->name(inv);
+     Instance* top_inst = network_->topInstance();
+     NetConnectedPinIterator* load_iter = network_->pinIterator(out_net);
+@@ -3094,6 +3327,16 @@ Instance* Resizer::journalCloneInstance(LibertyCell* cell,
+                                         Instance* parent,
+                                         const Point& loc)
+ {
++  if (!canCloneInstance(original_inst)
++      || !tier::swappable(network_->libertyCell(original_inst)->name(),
++                          cell->name())
++      || dontUse(cell)) {
++    return nullptr;
++  }
++  if (!withinTierArea(cell)) {
++    logger_->info(RSZ, 1003, "Physical tier area rejected cloning {}", name);
++    return nullptr;
++  }
+   Instance* clone_inst = makeInstance(cell, name, parent, loc);
+   cloned_gates_.emplace(original_inst, clone_inst);
+   cloned_inst_set_.insert(clone_inst);
+diff --git a/src/rsz/test/cpp/CMakeLists.txt b/src/rsz/test/cpp/CMakeLists.txt
+index 93885de5a..3c225f5d6 100644
+--- a/src/rsz/test/cpp/CMakeLists.txt
++++ b/src/rsz/test/cpp/CMakeLists.txt
+@@ -1,5 +1,10 @@
+ include(openroad)
+ 
++add_executable(TestTierSafety TestTierSafety.cc)
++target_include_directories(TestTierSafety PRIVATE ../../src)
++add_test(NAME rsz_tier_safety_policy COMMAND TestTierSafety)
++add_dependencies(build_and_test TestTierSafety)
++
+ add_executable(TestBufRem1 TestBufferRemoval.cc)
+ target_link_libraries(TestBufRem1
+         OpenSTA
+@@ -26,4 +31,3 @@ gtest_discover_tests(TestBufRem1
+ 
+ add_dependencies(build_and_test TestBufRem1
+ )
+-

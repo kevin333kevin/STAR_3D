@@ -1,0 +1,102 @@
+{
+  "design": "swerv",
+  "internal_design": "swerv",
+  "flow": "open3dbench",
+  "top": "swerv",
+  "rtl": [
+    "open3dbench/swerv/inputs/rtl/src/swerv/swerv_wrapper.sv2v.v"
+  ],
+  "include_dirs": [],
+  "original_sdc": "open3dbench/swerv/inputs/original.sdc",
+  "resolved_values": {
+    "DESIGN_NAME": "swerv",
+    "DESIGN_NICKNAME": "",
+    "VERILOG_FILES": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/flow/designs/src/swerv/swerv_wrapper.sv2v.v",
+    "VERILOG_INCLUDE_DIRS": "",
+    "VERILOG_DEFINES": "",
+    "SDC_FILE": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/flow/designs/nangate45_3D/swerv/swerv_anonymous_fix.sdc",
+    "ADDITIONAL_LIBS": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/flow/platforms/nangate45_3D/lib_upper/NangateOpenCellLibrary_typical.upper.lib ${WORKSPACE}/Open3DBench/OpenROAD-3D-test/flow/platforms/nangate45_3D/lib_bottom/NangateOpenCellLibrary_typical.bottom.lib ",
+    "ADDITIONAL_LEFS": "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/flow/platforms/nangate45_3D/lef_upper/NangateOpenCellLibrary.macro.mod.upper.lef ",
+    "DIE_AREA": "0 0 350 350",
+    "CORE_AREA": "0 0 350 350",
+    "CORE_UTILIZATION": "",
+    "CORE_ASPECT_RATIO": "",
+    "CORE_MARGIN": "",
+    "ABC_AREA": "",
+    "SYNTH_HIERARCHICAL": "1",
+    "SYNTH_MEMORY_MAX_BITS": "",
+    "SKIP_GATE_CLONING": "",
+    "placer": "cadb1021"
+  },
+  "configs": {
+    "config_lol.mk": "open3dbench/swerv/inputs/config/config_lol.mk"
+  },
+  "placer": "cadb1021",
+  "routing": {
+    "drt_args": "-droute_end_iter 1 -bottom_routing_layer metal2 -top_routing_layer metal20 -save_guide_updates -verbose 1 -drc_report_iter_step 1 -or_seed 0 -or_k 0",
+    "grt_args": "-allow_congestion -verbose -congestion_iterations 5",
+    "guide_rc_fallback": false,
+    "ideal_clock": true,
+    "iterations": [
+      0,
+      1
+    ],
+    "repair_calls": 0,
+    "repeat_sta_tolerance_ns": 1e-06,
+    "routing_layers": [
+      "metal2",
+      "metal20"
+    ],
+    "seed": 0,
+    "selected_iteration": 1,
+    "threads": 8
+  },
+  "search_template": {
+    "constraints": {
+      "capacity_input": {
+        "path": "${WORKSPACE}/Open3DBench/Place-LoL/binaries/converted_input/default/swerv.input",
+        "sha256": "8c8944a604310f28f0b0e7c15948f11548eed23c111738584deb38fc0e530063"
+      },
+      "clock_and_reset_protection": "derive_from_current_SDC_pin_roles_and_pre_route_topology",
+      "hbt": {
+        "boundary_margin_um": 1,
+        "local_repair_budget_um": 10,
+        "masters": [
+          "HBT_BOTIN",
+          "HBT_TOPIN"
+        ],
+        "size_um": [
+          1,
+          1
+        ],
+        "spacing_um": 1
+      },
+      "ordinary_max_displacement_um": 50,
+      "sequential_migration": "disabled",
+      "tier_capacity": {
+        "bottom": 0.8,
+        "upper": 0.8
+      }
+    },
+    "geometry": {
+      "source": "embedded_in_baseline_odb",
+      "supplemental_lefs": []
+    },
+    "tier_master_suffixes": {
+      "bottom": "_bottom",
+      "upper": "_upper"
+    }
+  },
+  "path_map": {
+    "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/general_method_v1/development/v180_generalization_20260927/runs/v180_crossdesign_20260927_r2/swerv/policies/grt_endpoint_coloring/evaluation/c_c2a2ee828ec17fcd4ee5/bundle/approved.sdc": "open3dbench/swerv/inputs/evaluation_models/approved.sdc",
+    "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/general_method_v1/development/v180_generalization_20260927/runs/v180_crossdesign_20260927_r2/swerv/policies/grt_endpoint_coloring/evaluation/c_c2a2ee828ec17fcd4ee5/bundle/lib_000.lib": "open3dbench/swerv/inputs/evaluation_models/lib_000.lib",
+    "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/general_method_v1/development/v180_generalization_20260927/runs/v180_crossdesign_20260927_r2/swerv/policies/grt_endpoint_coloring/evaluation/c_c2a2ee828ec17fcd4ee5/bundle/lib_001.lib": "open3dbench/swerv/inputs/evaluation_models/lib_001.lib",
+    "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/general_method_v1/development/v180_generalization_20260927/runs/v180_crossdesign_20260927_r2/swerv/policies/grt_endpoint_coloring/evaluation/c_c2a2ee828ec17fcd4ee5/bundle/fastroute.tcl": "open3dbench/swerv/inputs/evaluation_models/fastroute.tcl",
+    "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/general_method_v1/development/v180_generalization_20260927/runs/v180_crossdesign_20260927_r2/swerv/policies/grt_endpoint_coloring/evaluation/c_c2a2ee828ec17fcd4ee5/bundle/make_tracks.tcl": "open3dbench/swerv/inputs/evaluation_models/make_tracks.tcl",
+    "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/general_method_v1/development/v180_generalization_20260927/runs/v180_crossdesign_20260927_r2/swerv/policies/grt_endpoint_coloring/evaluation/c_c2a2ee828ec17fcd4ee5/bundle/setRC.tcl": "open3dbench/swerv/inputs/evaluation_models/setRC.tcl",
+    "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/general_method_v1/development/v180_generalization_20260927/runs/v180_crossdesign_20260927_r2/swerv/policies/grt_endpoint_coloring/evaluation/c_c2a2ee828ec17fcd4ee5/bundle/RCX_RULES.rules": "open3dbench/swerv/inputs/evaluation_models/RCX_RULES.rules",
+    "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/experiments/general_method_v1/development/v180_generalization_20260927/runs/v180_crossdesign_20260927_r2/swerv/policies/grt_endpoint_coloring/evaluation/c_c2a2ee828ec17fcd4ee5/bundle/contract.json": "open3dbench/swerv/inputs/evaluation_models/contract.json",
+    "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/flow/designs/src/swerv/swerv_wrapper.sv2v.v": "open3dbench/swerv/inputs/rtl/src/swerv/swerv_wrapper.sv2v.v",
+    "${WORKSPACE}/Open3DBench/OpenROAD-3D-test/flow/designs/nangate45_3D/swerv/swerv_anonymous_fix.sdc": "open3dbench/swerv/inputs/original.sdc"
+  }
+}
