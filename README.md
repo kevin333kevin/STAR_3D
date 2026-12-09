@@ -4,6 +4,12 @@ Cell reassignment algorithms, flow integrations, and datasets for 12
 Open3DBench and 42 TaiWei cases. Results are provided in
 `results/result_table_revised_v3.tex`.
 
+GitHub contains the algorithm code, tool patches, configurations, scripts,
+documentation, development prompt, and compact result summaries. All design
+inputs and physical implementation results are hosted on Zenodo, including
+RTL, SDC, pre-reassignment checkpoints, Baseline_opt outputs, STAR-3D outputs,
+and the final candidate sets.
+
 | Resource | Address |
 | --- | --- |
 | STAR-3D GitHub repository | |
@@ -18,9 +24,12 @@ Upstream download URLs and revisions are specified in `upstream.lock.json`.
 - Prerequisite tool fixes, build scripts, exact upstream commits, and per-design
   configuration files. Complete upstream tools are downloaded separately.
 - PPA measurements and final-candidate selection summaries.
-- Four separately downloadable data archives containing input RTL, constraints,
-  placement inputs, checkpoints, and evaluated physical outputs.
 - [Prompt for discovering a cell reassignment algorithm](prompts/README.md).
+
+The four Zenodo archives total approximately **7.44 GB** compressed. Extracting
+all four into one data directory produces approximately **41.62 GB
+(38.76 GiB)** of files. Keeping both the archives and extracted files requires
+approximately **49.05 GB (45.68 GiB)**.
 
 STAR-3D uses four policies: joint partition (J), paired
 interaction (I), endpoint coloring (C), and native repair (R).
@@ -64,7 +73,6 @@ Verify and extract each archive into the same `DATA_ROOT`:
 See [installation](docs/installation.md), [reproduction](docs/reproduction.md),
 [data layout](docs/data.md), and [result interpretation](docs/results.md).
 The [tool correction map](docs/tool-fixes.md) identifies each prerequisite fix.
-`results/artifact-inventory.csv` lists file counts and sizes for every case.
 
 The runtime optimizer executes the algorithm code with native EDA feedback.
 See [reproduction](docs/reproduction.md) for commands.

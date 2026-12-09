@@ -24,7 +24,7 @@ precision; TeX provides the displayed values.
 measurements, native-call counts, and selection fields. Dataset files under
 `candidates/` contain the corresponding descriptions, migration sets, and
 portfolio metadata. `ours/migrations.json` records actual cross-tier master
-changes. `results/artifact-inventory.csv` lists file counts and sizes by case.
+changes.
 
 The selection records include `original_selected`, `table_selected`, and
 `selection_origin`. Runtime outputs include `paper_selection.json` and
