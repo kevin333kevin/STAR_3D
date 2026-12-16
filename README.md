@@ -1,6 +1,9 @@
 # STAR-3D
 
-Cell reassignment algorithms, flow integrations, and datasets for 12
+## Descriptions
+In 3D IC physical designs, cells are assigned to dies before accurate wire geometry and routing parasitics become available. Such early assignments can lead to suboptimal timing. More critically, prior works do not consider these assignments after detailed placement, preventing later cross-die corrections. To address this, we present STAR-3D, a fully open-source framework that extends 3D IC timing optimization through cell reassignment after detailed placement. Offline AI-assisted discovery produces reusable search rules that execute without runtime LLM calls. Using only five Open3DBench designs for offline AI-assisted development, STAR-3D discovers transferable rules combining coordinated driver-receiver moves, routing feedback, and critical-path coverage, while decoupling move generation from flow-specific physical realization to ensure portability across designs and flows. Across 12 Open3DBench and 42 TaiWei implementations, STAR-3D achieves average worst negative slack and total negative slack improvements of 28.64%/32.15% and 13.30%/14.52%, respectively, over timing-optimized baselines, with mean area and power overheads below 0.2%.
+
+STAR-3D is fully open-sourced. We provide cell reassignment algorithms, flow integrations, and datasets for 12
 Open3DBench and 42 TaiWei cases. Results are provided in
 `results/result_table_revised_v3.tex`.
 
