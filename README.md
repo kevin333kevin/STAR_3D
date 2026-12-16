@@ -15,7 +15,7 @@ and the final candidate sets.
 
 | Resource | Address |
 | --- | --- |
-| STAR-3D Paper Url | https://arxiv.org/abs/2612.23895 |
+| STAR-3D Paper URL | https://arxiv.org/abs/2612.23895 |
 | STAR-3D GitHub repository | https://github.com/kevin333kevin/STAR_3D |
 | STAR-3D Zenodo data | [Download dataset](https://zenodo.org/records/24978724?preview=1&token=eyJhbGciOiJIUzUxMiJ9.eyJpZCI6ImU1MTUyY2MzLTllMjAtNDI3ZS1hODBkLTU1N2RlYjg1ZjZkMiIsImRhdGEiOnt9LCJyYW5kb20iOiJmZGNlOGFlYTdiZTE0YWY5ODUyNmZkYzhiOTY0NmU4NCJ9.pSUbBaveXfupDpLE5OO4U4njVv9iflCIiA1EmZwzBeF5X4kT5_mCmudvbzvkeJuNSfUVYqzUfoVZ5oDGfflAaQ) |
 
